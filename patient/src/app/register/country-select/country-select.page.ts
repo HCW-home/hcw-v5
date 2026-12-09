@@ -3,10 +3,11 @@ import {CountryJson} from "../../../environments";
 import {ModalController} from "@ionic/angular";
 
 @Component({
-  selector: 'app-country-select',
-  templateUrl: './country-select.page.html',
-  styleUrls: ['./country-select.page.scss'],
-  encapsulation: ViewEncapsulation.None
+    selector: 'app-country-select',
+    templateUrl: './country-select.page.html',
+    styleUrls: ['./country-select.page.scss'],
+    encapsulation: ViewEncapsulation.None,
+    standalone: false
 })
 export class CountrySelectPage implements OnInit {
   filteredCountries = [];

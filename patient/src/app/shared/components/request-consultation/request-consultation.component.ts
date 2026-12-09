@@ -7,9 +7,10 @@ import { ChangeDetectorRef } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 
 @Component({
-  selector: 'app-request-consultation',
-  templateUrl: './request-consultation.component.html',
-  styleUrls: ['./request-consultation.component.scss']
+    selector: 'app-request-consultation',
+    templateUrl: './request-consultation.component.html',
+    styleUrls: ['./request-consultation.component.scss'],
+    standalone: false
 })
 export class RequestConsultationComponent implements OnInit {
 

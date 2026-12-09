@@ -9,9 +9,10 @@ import { App } from '@capacitor/app';
 import {StorageService} from "../services/storage.service";
 
 @Component({
-  selector: "app-closing-screen",
-  templateUrl: "./closing-screen.page.html",
-  styleUrls: ["./closing-screen.page.scss"],
+    selector: "app-closing-screen",
+    templateUrl: "./closing-screen.page.html",
+    styleUrls: ["./closing-screen.page.scss"],
+    standalone: false
 })
 export class ClosingScreenPage implements OnInit {
   private consultationId;

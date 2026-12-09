@@ -22,7 +22,8 @@ import {GlobalVariableService} from "../services/global-variable.service";
     selector: "app-dashboard",
     templateUrl: "./dashboard.page.html",
     styleUrls: ["./dashboard.page.scss"],
-    providers: [DatePipe, DurationPipe]
+    providers: [DatePipe, DurationPipe],
+    standalone: false
 })
 export class DashboardPage implements OnDestroy {
     private subscriptions: Array<Subscription> = [];

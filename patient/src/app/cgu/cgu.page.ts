@@ -4,9 +4,10 @@ import { ConfigService } from '../services/config.service';
 import {TranslateService} from "@ngx-translate/core";
 
 @Component({
-  selector: 'app-cgu',
-  templateUrl: './cgu.page.html',
-  styleUrls: ['./cgu.page.scss'],
+    selector: 'app-cgu',
+    templateUrl: './cgu.page.html',
+    styleUrls: ['./cgu.page.scss'],
+    standalone: false
 })
 export class CguPage implements OnInit {
   error = false;

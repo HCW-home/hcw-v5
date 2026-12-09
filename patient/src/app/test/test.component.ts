@@ -18,6 +18,7 @@ import { safeGetItem, safeSetItem } from "../services/safe-storage";
     selector: "app-test-call",
     templateUrl: "./test.component.html",
     styleUrls: ["./test.component.scss"],
+    standalone: false
 })
 export class TestComponent implements OnInit, OnDestroy {
     ANDROID_PERMISSIONS = [

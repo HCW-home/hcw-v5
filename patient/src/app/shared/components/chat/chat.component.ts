@@ -7,6 +7,7 @@ import { ModalController } from '@ionic/angular';
     selector: 'chat-component',
     templateUrl: './chat.component.html',
     styleUrls: ['./chat.component.scss'],
+    standalone: false
 })
 export class ChatComponent implements OnInit {
     @Input() user;

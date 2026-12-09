@@ -25,10 +25,11 @@ declare let window: any;
 const coeff = 1000 * 60 * 5;
 
 @Component({
-  providers: [DatePipe],
-  selector: "app-login",
-  templateUrl: "./login.page.html",
-  styleUrls: ["./login.page.scss"],
+    providers: [DatePipe],
+    selector: "app-login",
+    templateUrl: "./login.page.html",
+    styleUrls: ["./login.page.scss"],
+    standalone: false
 })
 export class LoginPage implements OnInit {
   currentUser;

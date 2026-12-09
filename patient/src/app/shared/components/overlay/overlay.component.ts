@@ -6,9 +6,10 @@ import {ConfigService} from "../../../services/config.service";
 import {AuthService} from "../../../auth/auth.service";
 
 @Component({
-  selector: 'app-overlay',
-  templateUrl: './overlay.component.html',
-  styleUrls: ['./overlay.component.scss']
+    selector: 'app-overlay',
+    templateUrl: './overlay.component.html',
+    styleUrls: ['./overlay.component.scss'],
+    standalone: false
 })
 export class OverlayComponent implements OnInit {
 

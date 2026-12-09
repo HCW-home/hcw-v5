@@ -27,6 +27,7 @@ import { safeRemoveItem } from "../services/safe-storage";
     selector: "app-consultation",
     templateUrl: "./consultation.page.html",
     styleUrls: ["./consultation.page.scss"],
+    standalone: false
 })
 export class ConsultationPage implements OnInit,  AfterViewInit {
     @ViewChild(IonContent) contentArea: IonContent;

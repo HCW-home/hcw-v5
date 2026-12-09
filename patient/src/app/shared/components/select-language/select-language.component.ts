@@ -4,9 +4,10 @@ import {DEFAULT_LANGUAGES, LanguageService} from "../../services/language.servic
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-select-language',
-  templateUrl: './select-language.component.html',
-  styleUrls: ['./select-language.component.scss']
+    selector: 'app-select-language',
+    templateUrl: './select-language.component.html',
+    styleUrls: ['./select-language.component.scss'],
+    standalone: false
 })
 export class SelectLanguageComponent implements OnInit, OnDestroy {
   @Input() hideIcon = false;

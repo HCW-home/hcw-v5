@@ -3,9 +3,10 @@ import { ToastController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
 
 @Component({
-  selector: 'app-whatsapp-browser-banner',
-  templateUrl: './whatsapp-browser-banner.component.html',
-  styleUrls: ['./whatsapp-browser-banner.component.scss'],
+    selector: 'app-whatsapp-browser-banner',
+    templateUrl: './whatsapp-browser-banner.component.html',
+    styleUrls: ['./whatsapp-browser-banner.component.scss'],
+    standalone: false
 })
 export class WhatsappBrowserBannerComponent implements OnInit {
   isWhatsAppBrowser = false;

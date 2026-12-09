@@ -13,9 +13,10 @@ import { TranslateService } from "@ngx-translate/core";
 
 
 @Component({
-  selector: 'app-choose-attachment',
-  templateUrl: './choose-attachment.component.html',
-  styleUrls: ['./choose-attachment.component.scss']
+    selector: 'app-choose-attachment',
+    templateUrl: './choose-attachment.component.html',
+    styleUrls: ['./choose-attachment.component.scss'],
+    standalone: false
 })
 export class ChooseAttachmentComponent implements OnInit {
   @Input() consultationId;

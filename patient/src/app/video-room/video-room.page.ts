@@ -46,92 +46,48 @@ export interface Device {
 }
 
 @Component({
-  selector: "app-video-room",
-  templateUrl: "./video-room.page.html",
-  styleUrls: ["./video-room.page.scss"],
-  animations: [
-    trigger("slideLeftRight", [
-      state(
-        "in",
-        style({
-          transform: "translateX(0px)",
-        })
-      ),
-      state(
-        "out",
-        style({
-          transform: "translateX(100px)",
-        })
-      ),
-      transition(
-        "in => out",
-        animate(
-          "200ms",
-          keyframes([
-            style({ transform: "translateX(100px)", display: "none" }),
-          ])
-        )
-      ),
-      transition(
-        "out => in",
-        animate("200ms", keyframes([style({ transform: "translateX(0px)" })]))
-      ),
-    ]),
-    trigger("slideLeftRightChat", [
-      state(
-        "in",
-        style({
-          transform: "translateX(0px)",
-        })
-      ),
-      state(
-        "out",
-        style({
-          transform: "translateX(100px)",
-        })
-      ),
-      transition(
-        "in => out",
-        animate(
-          "200ms",
-          keyframes([
-            style({ transform: "translateX(100px)", display: "none" }),
-          ])
-        )
-      ),
-      transition(
-        "out => in",
-        animate("200ms", keyframes([style({ transform: "translateX(0px)" })]))
-      ),
-    ]),
-    trigger("slideTopBottom", [
-      state(
-        "in",
-        style({
-          transform: "translateY(0px)",
-        })
-      ),
-      state(
-        "out",
-        style({
-          transform: "translateY(100px)",
-        })
-      ),
-      transition(
-        "in => out",
-        animate(
-          "200ms",
-          keyframes([
-            style({ transform: "translateY(100px)", display: "none" }),
-          ])
-        )
-      ),
-      transition(
-        "out => in",
-        animate("200ms", keyframes([style({ transform: "translateY(0px)" })]))
-      ),
-    ]),
-  ],
+    selector: "app-video-room",
+    templateUrl: "./video-room.page.html",
+    styleUrls: ["./video-room.page.scss"],
+    animations: [
+        trigger("slideLeftRight", [
+            state("in", style({
+                transform: "translateX(0px)",
+            })),
+            state("out", style({
+                transform: "translateX(100px)",
+            })),
+            transition("in => out", animate("200ms", keyframes([
+                style({ transform: "translateX(100px)", display: "none" }),
+            ]))),
+            transition("out => in", animate("200ms", keyframes([style({ transform: "translateX(0px)" })]))),
+        ]),
+        trigger("slideLeftRightChat", [
+            state("in", style({
+                transform: "translateX(0px)",
+            })),
+            state("out", style({
+                transform: "translateX(100px)",
+            })),
+            transition("in => out", animate("200ms", keyframes([
+                style({ transform: "translateX(100px)", display: "none" }),
+            ]))),
+            transition("out => in", animate("200ms", keyframes([style({ transform: "translateX(0px)" })]))),
+        ]),
+        trigger("slideTopBottom", [
+            state("in", style({
+                transform: "translateY(0px)",
+            })),
+            state("out", style({
+                transform: "translateY(100px)",
+            })),
+            transition("in => out", animate("200ms", keyframes([
+                style({ transform: "translateY(100px)", display: "none" }),
+            ]))),
+            transition("out => in", animate("200ms", keyframes([style({ transform: "translateY(0px)" })]))),
+        ]),
+    ],
+    standalone: false
 })
 export class VideoRoomPage implements OnInit, OnDestroy {
 

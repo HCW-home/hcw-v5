@@ -18,9 +18,10 @@ import { safeGetItem, safeSetItem, safeSessionClear } from "./services/safe-stor
 declare var cordova;
 declare let window: any;
 @Component({
-  selector: "app-root",
-  templateUrl: "app.component.html",
-  styleUrls: ["./app.component.scss"],
+    selector: "app-root",
+    templateUrl: "app.component.html",
+    styleUrls: ["./app.component.scss"],
+    standalone: false
 })
 export class AppComponent {
   callRunning = false;

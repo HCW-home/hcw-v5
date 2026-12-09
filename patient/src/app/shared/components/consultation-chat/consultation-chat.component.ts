@@ -28,9 +28,10 @@ import {LanguageService} from "../../services/language.service";
 import { safeRemoveItem } from "../../../services/safe-storage";
 
 @Component({
-  selector: 'app-consultation-chat',
-  templateUrl: './consultation-chat.component.html',
-  styleUrls: ['./consultation-chat.component.scss']
+    selector: 'app-consultation-chat',
+    templateUrl: './consultation-chat.component.html',
+    styleUrls: ['./consultation-chat.component.scss'],
+    standalone: false
 })
 export class ConsultationChatComponent   implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(IonContent) contentArea: IonContent;

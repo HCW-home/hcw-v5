@@ -3,9 +3,10 @@ import { ToastController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
 
 @Component({
-  selector: 'app-diagnostic',
-  templateUrl: './diagnostic.page.html',
-  styleUrls: ['./diagnostic.page.scss'],
+    selector: 'app-diagnostic',
+    templateUrl: './diagnostic.page.html',
+    styleUrls: ['./diagnostic.page.scss'],
+    standalone: false
 })
 export class DiagnosticPage {
   constructor(

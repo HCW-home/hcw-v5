@@ -11,6 +11,7 @@ import {TranslateService} from "@ngx-translate/core";
     selector: "app-request",
     templateUrl: "./request.page.html",
     styleUrls: ["./request.page.scss"],
+    standalone: false
 })
 export class RequestPage implements OnInit {
     openIdLoginUrl = `${environment.host}${environment.api}/login-openid?role=nurse`;

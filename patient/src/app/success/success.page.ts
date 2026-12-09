@@ -4,9 +4,10 @@ import {Router} from "@angular/router";
 
 
 @Component({
-  selector: 'app-success',
-  templateUrl: './success.page.html',
-  styleUrls: ['./success.page.scss'],
+    selector: 'app-success',
+    templateUrl: './success.page.html',
+    styleUrls: ['./success.page.scss'],
+    standalone: false
 })
 export class SuccessPage implements OnInit {
 

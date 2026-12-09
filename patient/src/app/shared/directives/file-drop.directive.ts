@@ -1,7 +1,8 @@
 import { Directive, HostListener, Output, EventEmitter } from '@angular/core';
 
 @Directive({
-    selector: '[fileDrop]'
+    selector: '[fileDrop]',
+    standalone: false
 })
 export class FileDropDirective {
 

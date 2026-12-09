@@ -9,9 +9,10 @@ const phoneNumberRegex = new RegExp(/^(\+|00)[0-9 ]+$/)
 
 
 @Component({
-  selector: 'app-translator-form',
-  templateUrl: './translator-form.component.html',
-  styleUrls: ['./translator-form.component.scss']
+    selector: 'app-translator-form',
+    templateUrl: './translator-form.component.html',
+    styleUrls: ['./translator-form.component.scss'],
+    standalone: false
 })
 export class TranslatorFormComponent implements OnInit {
 

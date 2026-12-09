@@ -11,6 +11,7 @@ import { safeRemoveItem } from "../../../services/safe-storage";
     selector: "app-close-consultation",
     templateUrl: "./close-consultation.component.html",
     styleUrls: ["./close-consultation.component.scss"],
+    standalone: false
 })
 export class CloseConsultationComponent implements OnInit {
     @Input() consultationId;

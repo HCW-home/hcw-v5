@@ -18,6 +18,7 @@ import { safeSetItem } from "../services/safe-storage";
     selector: "app-request-consultation",
     templateUrl: "./request-consultation.page.html",
     styleUrls: ["./request-consultation.page.scss"],
+    standalone: false
 })
 export class RequestConsultationPage implements OnInit {
     queues: Queue[] = [];

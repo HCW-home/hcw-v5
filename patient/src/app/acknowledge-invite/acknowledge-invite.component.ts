@@ -8,6 +8,7 @@ import {LanguageService} from "../shared/services/language.service";
     selector: "app-acknowledge-invite",
     templateUrl: "./acknowledge-invite.component.html",
     styleUrls: ["./acknowledge-invite.component.scss"],
+    standalone: false
 })
 export class AcknowledgeInviteComponent implements OnInit {
     success = false;

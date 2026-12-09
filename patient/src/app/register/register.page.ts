@@ -10,9 +10,10 @@ import {TranslateService} from "@ngx-translate/core";
 
 
 @Component({
-  selector: 'app-register',
-  templateUrl: './register.page.html',
-  styleUrls: ['./register.page.scss'],
+    selector: 'app-register',
+    templateUrl: './register.page.html',
+    styleUrls: ['./register.page.scss'],
+    standalone: false
 })
 export class RegisterPage implements OnInit {
   genders = [{name: "Male", id: "male"}, {name: "Female", id: "female"}];
