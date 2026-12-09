@@ -3,9 +3,10 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { WhatsAppTemplate } from '../models/whatsapp-template';
 
 @Component({
-  selector: 'app-edit-whatsapp-template',
-  templateUrl: './edit-whatsapp-template.component.html',
-  styleUrls: ['./edit-whatsapp-template.component.scss']
+    selector: 'app-edit-whatsapp-template',
+    templateUrl: './edit-whatsapp-template.component.html',
+    styleUrls: ['./edit-whatsapp-template.component.scss'],
+    standalone: false
 })
 export class EditWhatsappTemplateComponent {
 

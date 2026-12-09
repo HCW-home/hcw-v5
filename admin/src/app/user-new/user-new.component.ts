@@ -7,9 +7,10 @@ import { Queue } from '../models/queue';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
-  selector: 'app-user-new',
-  templateUrl: './user-new.component.html',
-  styleUrls: ['./user-new.component.scss']
+    selector: 'app-user-new',
+    templateUrl: './user-new.component.html',
+    styleUrls: ['./user-new.component.scss'],
+    standalone: false
 })
 export class UserNewComponent implements OnInit {
   allQueues: Queue[] = [];

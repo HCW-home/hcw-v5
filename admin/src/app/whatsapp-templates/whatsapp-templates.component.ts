@@ -11,9 +11,10 @@ import { EditWhatsappTemplateComponent } from '../edit-whatsapp-template/edit-wh
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
 
 @Component({
-  selector: 'app-queues',
-  templateUrl: './whatsapp-templates.component.html',
-  styleUrls: ['./whatsapp-templates.component.scss']
+    selector: 'app-queues',
+    templateUrl: './whatsapp-templates.component.html',
+    styleUrls: ['./whatsapp-templates.component.scss'],
+    standalone: false
 })
 export class WhatsappTemplatesComponent implements OnInit {
   @ViewChild('scheduledOrdersPaginator') paginator: MatPaginator;

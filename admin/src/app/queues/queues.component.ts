@@ -9,9 +9,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 
 @Component({
-  selector: 'app-queues',
-  templateUrl: './queues.component.html',
-  styleUrls: ['./queues.component.scss']
+    selector: 'app-queues',
+    templateUrl: './queues.component.html',
+    styleUrls: ['./queues.component.scss'],
+    standalone: false
 })
 export class QueuesComponent implements OnInit, AfterViewInit {
   queues: Queue[] = [];

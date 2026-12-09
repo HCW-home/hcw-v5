@@ -3,9 +3,10 @@ import { AuthService } from '../auth/auth.service';
 import { Location } from '@angular/common';
 
 @Component({
-  selector: 'app-top-nav',
-  templateUrl: './top-nav.component.html',
-  styleUrls: ['./top-nav.component.scss']
+    selector: 'app-top-nav',
+    templateUrl: './top-nav.component.html',
+    styleUrls: ['./top-nav.component.scss'],
+    standalone: false
 })
 export class TopNavComponent implements OnInit {
   @Input() consultation;

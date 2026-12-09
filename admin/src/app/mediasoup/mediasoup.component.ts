@@ -10,9 +10,10 @@ export class FormErrorStateMatcher implements ErrorStateMatcher {
 }
 
 @Component({
-  selector: 'app-mediasoup',
-  templateUrl: './mediasoup.component.html',
-  styleUrls: ['./mediasoup.component.scss']
+    selector: 'app-mediasoup',
+    templateUrl: './mediasoup.component.html',
+    styleUrls: ['./mediasoup.component.scss'],
+    standalone: false
 })
 
 export class MediasoupComponent implements OnInit {
