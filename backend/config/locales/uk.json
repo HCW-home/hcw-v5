@@ -6,6 +6,7 @@
 	"expired code": "Термін дії коду минув",
 	"invalid token": "Недійсний токен",
 	"invalid verification code": "Недійсний код перевірки",
+	"too many login attempts": "Too many login attempts. Please try again in 15 minutes.",
 	"SMS login successful": "Вхід через SMS успішний",
 	"expired token": "Термін дії токена минув",
 	"2FA login successful": "Вхід із 2FA успішний",

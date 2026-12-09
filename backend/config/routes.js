@@ -86,7 +86,6 @@ module.exports.routes = {
   'DELETE /api/v1/user/:user/allowed-queues': 'UserController.removeDoctorFromQueue',
   'GET /api/v1/user/:user/allowed-queues': 'UserController.getDoctorQueues',
   'GET /api/v1/user/:user': 'UserController.getUser',
-  'GET /api/v1/metadata': 'AuthController.metadata',
   'POST /api/v1/invite': 'InviteController.invite',
   'GET /api/v1/invite': 'PublicInviteController.find',
   'GET /api/v1/check-prefix': 'PublicInviteController.checkPrefix',

@@ -6,6 +6,7 @@
 	"expired code": "Abgelaufener Code",
 	"invalid token": "Ungültiges Token",
 	"invalid verification code": "Ungültiger Bestätigungscode",
+	"too many login attempts": "Zu viele Anmeldeversuche. Bitte versuchen Sie es in 15 Minuten erneut.",
 	"SMS login successful": "Anmeldung erfolgreich",
 	"expired token": "Abgelaufenes Token",
 	"2FA login successful": "2FA-Anmeldung erfolgreich",

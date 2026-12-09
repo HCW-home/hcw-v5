@@ -6,6 +6,7 @@
   "expired code": "Expired code",
   "invalid token": "Invalid token",
   "invalid verification code": "Invalid verification code",
+  "too many login attempts": "Too many login attempts. Please try again in 15 minutes.",
   "SMS login successful": "SMS Login Successful",
   "expired token": "Expired token",
   "2FA login successful": "2FA Login Successful",

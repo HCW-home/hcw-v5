@@ -26,6 +26,11 @@ module.exports.sockets = {
             sails.config.customLogger.log('error', 'JWT verification failed', null, 'server-action', null);
             return proceed(false);
           }
+          // Intermediate 2FA tokens only allow finishing the login
+          if (decoded.singleFactor) {
+            sails.config.customLogger.log('warn', 'Socket connection refused: single-factor token', null, 'server-action', decoded.id);
+            return proceed(false);
+          }
           const user = await User.findOne({ id: decoded.id });
           if (!user) {
             sails.config.customLogger.log('error', 'No user found', null, 'server-action', null);

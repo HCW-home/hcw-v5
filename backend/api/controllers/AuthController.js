@@ -4,7 +4,9 @@ const jwt = require('jsonwebtoken');
 const validator = require('validator');
 const Joi = require('joi');
 const { i18n } = require('../../config/i18n');
+const crypto = require('crypto');
 const { escapeHtml } = require('../utils/helpers');
+const loginThrottle = require('../utils/loginThrottle');
 
 const SMS_CODE_LIFESPAN = 5 * 60;
 // How long the intermediate tokens of the password + SMS login stay usable
@@ -18,12 +20,7 @@ const headersSchema = Joi.object({
 }).unknown(true);
 
 function generateVerificationCode() {
-  const possible = '0123456789';
-  let string = '';
-  for (let i = 0; i < 6; i++) {
-    string += possible.charAt(Math.floor(Math.random() * possible.length));
-  }
-  return string;
+  return crypto.randomInt(0, 1000000).toString().padStart(6, '0');
 }
 
 const canLoginLocal = async (req) => {
@@ -206,6 +203,14 @@ module.exports = {
       sails.config.customLogger.log('warn', 'Password login is disabled.', null, 'message', null);
       return res.status(400).json({ message: sails._t(locale, 'password login is disabled') });
     }
+    if (typeof req.body.email !== 'string' || !req.body.email) {
+      return res.status(400).json({ message: sails._t(locale, 'invalid email') });
+    }
+    const throttleKey = `local:${req.body.email}`;
+    if (await loginThrottle.isBlocked(throttleKey)) {
+      sails.config.customLogger.log('warn', 'LoginLocal refused: too many failed attempts for this account.', null, 'message', null);
+      return res.status(429).json({ message: sails._t(locale, 'too many login attempts') });
+    }
     const isAdmin = await User.count({ email: req.body.email, role: 'admin' });
     if (req.body._version) {
       await User.update({ email: req.body.email, role: { in: ['doctor', 'admin'] } }).set({ doctorClientVersion: req.body._version });
@@ -225,8 +230,10 @@ module.exports = {
       }
       if (!user) {
         sails.config.customLogger.log('warn', 'LoginLocal failed: user not found.', null, 'message', null);
+        await loginThrottle.recordFailure(throttleKey);
         return res.status(400).json({ message: info.message, user });
       }
+      await loginThrottle.clear(throttleKey);
       try {
         await User.updateOne({ id: user.id }).set({ lastLoginType: 'local' });
         sails.config.customLogger.log('verbose', `User ${user.id} updated lastLoginType to local.`, null, 'server-action', user?.id);
@@ -245,9 +252,16 @@ module.exports = {
             sails.config.customLogger.log('error', `Error verifying smsVerificationCode for user ${user.id}: ${error?.message || error}`, null, 'server-action', user?.id);
           }
         }
-        verificationCode = verificationCode || generateVerificationCode();
-        const smsToken = jwt.sign({ code: verificationCode }, sails.config.globals.APP_SECRET, { expiresIn: SMS_CODE_LIFESPAN });
-        await User.updateOne({ id: user.id }).set({ smsVerificationCode: smsToken, smsAttempts: 0 });
+        if (verificationCode) {
+          // Resend the code still in force, keeping its failed-attempt count:
+          // resetting it here would allow unlimited guesses on the same code.
+          const smsToken = jwt.sign({ code: verificationCode }, sails.config.globals.APP_SECRET, { expiresIn: SMS_CODE_LIFESPAN });
+          await User.updateOne({ id: user.id }).set({ smsVerificationCode: smsToken });
+        } else {
+          verificationCode = generateVerificationCode();
+          const smsToken = jwt.sign({ code: verificationCode }, sails.config.globals.APP_SECRET, { expiresIn: SMS_CODE_LIFESPAN });
+          await User.updateOne({ id: user.id }).set({ smsVerificationCode: smsToken, smsAttempts: 0 });
+        }
         const doctorLanguage = user?.preferredLanguage || process.env.DEFAULT_DOCTOR_LOCALE;
         try {
           await sails.helpers.sms.with({
@@ -653,15 +667,6 @@ module.exports = {
     });
   },
 
-  metadata(req, res) {
-    res.send(
-      samlStrategy.generateServiceProviderMetadata(
-        process.env.SAML_CERT,
-        process.env.SAML_CERT
-      )
-    );
-  },
-
   getConfig(req, res) {
     const doctorLanguages = sails.config.globals.i18nDoctorAppLanguages
       ? sails.config.globals.i18nDoctorAppLanguages.split(',')
@@ -765,6 +770,10 @@ module.exports = {
             sails.config.customLogger.log('info', `externalAuth: Created new doctor user with id ${user.id}.`, null, 'server-action', user.id);
           } else {
             sails.config.customLogger.log('info', `externalAuth: Found existing doctor user with id ${user.id}.`, null, 'message', user.id);
+            if (user.hasOwnProperty('status') && user.status !== 'approved') {
+              sails.config.customLogger.log('warn', `externalAuth: User ${user.id} is not approved.`, null, 'message', user.id);
+              return res.status(403).json({ error: 'User is not approved' });
+            }
           }
           const { token: newToken } = TokenService.generateToken(user);
           const rawReturnUrl = req.query.returnUrl;
@@ -773,6 +782,7 @@ module.exports = {
             typeof rawReturnUrl === 'string' &&
             rawReturnUrl.startsWith('/') &&
             !rawReturnUrl.startsWith('//') &&
+            !rawReturnUrl.startsWith('/\\') &&
             !rawReturnUrl.includes('http');
 
           const returnUrl = isSafeReturnUrl ? rawReturnUrl : null;

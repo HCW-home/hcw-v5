@@ -6,6 +6,7 @@
 	"expired code": "Мерзімі өткен код",
 	"invalid token": "Жарамсыз белгі",
 	"invalid verification code": "Жарамсыз растау коды",
+	"too many login attempts": "Too many login attempts. Please try again in 15 minutes.",
 	"SMS login successful": "SMS арқылы кіру сәтті аяқталды",
 	"expired token": "Мерзімі өткен белгі",
 	"2FA login successful": "2FA кіру сәтті",

@@ -6,6 +6,7 @@
     "expired code": "Código expirado",
     "invalid token": "Token inválido",
     "invalid verification code": "Código de verificación no válido",
+    "too many login attempts": "Demasiados intentos de inicio de sesión. Inténtelo de nuevo en 15 minutos.",
     "SMS login successful": "Inicio de sesión por SMS exitoso",
     "expired token": "Token expirado",
     "2FA login successful": "Inicio de sesión 2FA exitoso",

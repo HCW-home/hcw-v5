@@ -6,6 +6,7 @@
 	"expired code": "کد منقضی شده",
 	"invalid token": "توکن نامعتبر",
 	"invalid verification code": "کد تأیید نامعتبر",
+	"too many login attempts": "Too many login attempts. Please try again in 15 minutes.",
 	"SMS login successful": "ورود با SMS موفقیت آمیز بود",
 	"expired token": "توکن منقضی شده",
 	"2FA login successful": "ورود 2FA موفقیت آمیز بود",

@@ -6,6 +6,7 @@
 	"expired code": "Code expiré",
 	"invalid token": "Jeton invalide",
 	"invalid verification code": "Code de vérification invalide",
+	"too many login attempts": "Trop de tentatives de connexion. Réessayez dans 15 minutes.",
 	"SMS login successful": "Connexion par SMS réussie",
 	"expired token": "Jeton expiré",
 	"2FA login successful": "Connexion 2FA réussie",

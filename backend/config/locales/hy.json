@@ -6,6 +6,7 @@
 	"expired code": "Ժամկետանց կոդ",
 	"invalid token": "Սխալ տոկեն",
 	"invalid verification code": "Սխալ հաստատման կոդ",
+	"too many login attempts": "Too many login attempts. Please try again in 15 minutes.",
 	"SMS login successful": "SMS մուտքը հաջողվեց",
 	"expired token": "Ժամկետանց տոկեն",
 	"2FA login successful": "2FA մուտքը հաջողվեց",
