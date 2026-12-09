@@ -32,8 +32,8 @@ img {
 }
 
 .red-snackbar {
-  --mdc-snackbar-container-color: var(--app-red) !important;
-  --mdc-snackbar-supporting-text-color: var(--app-white) !important;
+  --mat-snackbar-container-color: var(--app-red) !important;
+  --mat-snackbar-supporting-text-color: var(--app-white) !important;
   --mat-mdc-snack-bar-button-color: var(--app-white) !important;
   --mat-snack-bar-button-color: var(--app-white) !important;
 }

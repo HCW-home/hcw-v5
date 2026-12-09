@@ -6,7 +6,7 @@ describe('OpenviduService', () => {
   beforeEach(() => TestBed.configureTestingModule({}));
 
   it('should be created', () => {
-    const service: OpenViduService = TestBed.get(OpenViduService);
+    const service: OpenViduService = TestBed.inject(OpenViduService);
     expect(service).toBeTruthy();
   });
 });
