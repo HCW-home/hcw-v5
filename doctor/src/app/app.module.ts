@@ -92,7 +92,11 @@ import { LanguageSelectorComponent } from './language-selector/language-selector
 import { InviteLinkComponent } from './invite-link/invite-link.component';
 import { StatusComponent } from './status/status.component';
 import { TermsAcceptanceComponent } from './terms-acceptance/terms-acceptance.component';
-import { TourMatMenuModule } from 'ngx-ui-tour-md-menu';
+import {
+  provideUiTour,
+  TourAnchorMatMenuDirective,
+  TourStepTemplateComponent,
+} from 'ngx-ui-tour-md-menu';
 import { StartTourComponent } from './shared/components/start-tour/start-tour.component';
 import { MatTooltip } from '@angular/material/tooltip';
 import { NoteDialogComponent } from './note-dialog/note-dialog.component';
@@ -339,7 +343,8 @@ const routes: Routes = [
     MatChipsModule,
     MatTabsModule,
     MatRadioModule,
-    TourMatMenuModule,
+    TourAnchorMatMenuDirective,
+    TourStepTemplateComponent,
     MatTooltip,
   ],
   providers: [
@@ -374,6 +379,7 @@ const routes: Routes = [
       multi: true,
     },
     provideHttpClient(withInterceptorsFromDi()),
+    provideUiTour(),
   ],
 })
 export class AppModule {}

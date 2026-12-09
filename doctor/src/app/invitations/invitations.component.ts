@@ -3,7 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { HttpResponse } from '@angular/common/http';
 import { map, tap } from 'rxjs/operators';
 import moment from 'moment-timezone';
-import { IStepOption, TourService } from 'ngx-ui-tour-md-menu';
+import { IStepOption, TourService, TourState } from 'ngx-ui-tour-md-menu';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
@@ -17,7 +17,6 @@ import { InviteLinkComponent } from '../invite-link/invite-link.component';
 import { ConfigService } from 'src/app/core/config.service';
 import { Direction, EventName, TourType } from 'src/app/models/tour';
 import { InvitationStatusConfig, MessageServiceConfig } from '../contstants/invitations';
-import { TourState } from 'ngx-ui-tour-core';
 
 @Component({
   selector: 'app-invitations',

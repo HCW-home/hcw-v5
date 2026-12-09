@@ -80,7 +80,7 @@ export class ChatComponent implements OnInit, OnDestroy {
     private consultationService: ConsultationService
   ) {}
 
-  @HostListener('window:resize', ['$event'])
+  @HostListener('window:resize')
   onResize() {
     this.calculateHeight();
   }
