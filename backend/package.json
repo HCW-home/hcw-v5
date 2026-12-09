@@ -27,7 +27,7 @@
     "moment-timezone": "^0.5.43",
     "mongo-sanitize": "^1.1.0",
     "node-schedule": "^2.1.1",
-    "nodemailer": "^7.0.11",
+    "nodemailer": "^10.6.5",
     "ovh": "^2.0.3",
     "passport": "^0.7.0",
     "passport-custom": "^1.1.1",
@@ -47,7 +47,7 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.9",
-    "patch-package": "^8.0.0"
+    "patch-package": "^8.0.1"
   },
   "scripts": {
     "start": "NODE_ENV=production node app.js",
