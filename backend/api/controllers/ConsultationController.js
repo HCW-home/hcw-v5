@@ -1794,7 +1794,9 @@ module.exports = {
 
   async attachment(req, res) {
     const attachment = escapeHtml(req.params.attachment);
-    const msg = await Message.findOne({ id: attachment });
+    const consultationId = escapeHtml(req.params.consultation);
+    // The policy checked access to this consultation only: the attachment must belong to it
+    const msg = await Message.findOne({ id: attachment, consultation: consultationId });
 
     if (!msg || !msg.filePath) {
       return res.notFound({ message: 'File not found' });
@@ -1875,16 +1877,18 @@ module.exports = {
   },
 
   async doctorFeedback(req, res) {
+    // Use the consultation the policy checked, not an id from the body
+    const consultationId = escapeHtml(req.params.consultation);
     try {
-      await Consultation.updateOne({ id: req.body.consultationId }).set({
+      await Consultation.updateOne({ id: consultationId }).set({
         doctorRating: req.body.rating || '',
         doctorComment: req.body.comment,
       });
-      await AnonymousConsultation.updateOne({ consultationId: req.body.consultationId }).set({
+      await AnonymousConsultation.updateOne({ consultationId: consultationId }).set({
         doctorRating: req.body.rating || '',
         doctorComment: req.body.comment,
       });
-      sails.config.customLogger.log('info', `Doctor feedback updated for consultationId ${req.body.consultationId}`, null, 'server-action', req.user?.id);
+      sails.config.customLogger.log('info', `Doctor feedback updated for consultationId ${consultationId}`, null, 'server-action', req.user?.id);
       return res.json({ status: 200 });
     } catch (error) {
       sails.config.customLogger.log('error', 'Error updating doctor feedback', { error: error?.message || error }, 'server-action', req.user?.id);

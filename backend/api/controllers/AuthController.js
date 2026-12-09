@@ -7,6 +7,10 @@ const { i18n } = require('../../config/i18n');
 const { escapeHtml } = require('../utils/helpers');
 
 const SMS_CODE_LIFESPAN = 5 * 60;
+// How long the intermediate tokens of the password + SMS login stay usable
+const TWO_FACTOR_STEP_LIFESPAN = 15 * 60;
+// How long a password reset link stays valid (the email text announces 5 minutes)
+const RESET_PASSWORD_LIFESPAN = 5 * 60;
 
 
 const headersSchema = Joi.object({
@@ -125,7 +129,7 @@ module.exports = {
       const resetPasswordToken = jwt.sign(
         { email: req.body.email.toLowerCase() },
         appSecret,
-        { expiresIn: SMS_CODE_LIFESPAN }
+        { expiresIn: RESET_PASSWORD_LIFESPAN }
       );
       res.json({ success: true });
       if (user) {
@@ -169,14 +173,16 @@ module.exports = {
       return res.status(400).json({ message: 'password-too-weak' });
     }
     try {
-      const password = await User.generatePassword(req.body.password);
-      const token = validator.escape(req.body.token).trim();
+      const token = validator.escape(String(req.body.token)).trim();
+      // Throws TokenExpiredError once the link's lifespan is over
+      const decoded = jwt.verify(token, process.env.APP_SECRET || sails.config.globals.APP_SECRET);
       const user = await User.findOne({ resetPasswordToken: token });
-      await User.updateOne({ resetPasswordToken: token }).set({ password, resetPasswordToken: '' });
-      sails.config.customLogger.log('info', `Password reset processed for user ${user?._id || user?.id}.`, null, 'server-action', user?._id || user?.id);
-      if (!user) {
+      if (!user || !decoded.email || decoded.email !== String(user.email).toLowerCase()) {
         throw new Error('token-expired');
       }
+      const password = await User.generatePassword(req.body.password);
+      await User.updateOne({ id: user.id, resetPasswordToken: token }).set({ password, resetPasswordToken: '' });
+      sails.config.customLogger.log('info', `Password reset processed for user ${user.id}.`, null, 'server-action', user.id);
     } catch (err) {
       sails.config.customLogger.log('error', `Error in resetPassword: ${err.message}`, null, 'server-action', null);
       if (err.name === 'TokenExpiredError') {
@@ -229,7 +235,7 @@ module.exports = {
       }
       if (process.env.NODE_ENV !== 'development' && (user.role === 'doctor' || user.role === 'admin')) {
         const localLoginDetails = { id: user.id, localLoginToken: true, singleFactor: true };
-        const localLoginToken = jwt.sign(localLoginDetails, sails.config.globals.APP_SECRET);
+        const localLoginToken = jwt.sign(localLoginDetails, sails.config.globals.APP_SECRET, { expiresIn: TWO_FACTOR_STEP_LIFESPAN });
         let verificationCode;
         if (user.smsVerificationCode) {
           try {
@@ -317,7 +323,7 @@ module.exports = {
         smsToken: true,
         singleFactor: true,
       };
-      const smsLoginToken = jwt.sign(localLoginDetails, sails.config.globals.APP_SECRET);
+      const smsLoginToken = jwt.sign(localLoginDetails, sails.config.globals.APP_SECRET, { expiresIn: TWO_FACTOR_STEP_LIFESPAN });
       sails.config.customLogger.log('verbose', `User ${user.id} logged in via SMS.`, null, 'message', user?.id);
       return res.status(200).json({
         smsLoginToken,

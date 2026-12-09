@@ -1,6 +1,10 @@
-const parseConsultationId = require("./utils/parseConsultationId");
+const resolveConsultationId = require("./utils/resolveConsultationId");
 module.exports = async function (req, res, proceed) {
-  const consultationId = parseConsultationId(req, res);
+  const { id: consultationId, error } = resolveConsultationId(req);
+  if (error) {
+    sails.config.customLogger.log('warn', `Rejected consultation id: ${error}`, null, 'message', req.user?.id);
+    return res.badRequest(error);
+  }
 
   if (!consultationId) {
     return res.notFound();

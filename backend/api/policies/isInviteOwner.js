@@ -29,7 +29,11 @@ module.exports = async function(req, res, proceed) {
     }
   ];
 
-  const inviteId = parseInviteId(req, res);
+  const { id: inviteId, error } = parseInviteId(req);
+  if (error) {
+    sails.config.customLogger.log('warn', `Rejected invite id: ${error}`, null, 'message', req.user?.id);
+    return res.badRequest(error);
+  }
   if (inviteId) {
     ownerFilter.id = inviteId;
     const exists = await PublicInvite.count(ownerFilter);

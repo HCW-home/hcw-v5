@@ -254,7 +254,9 @@ passport.use(
           return cb(null, false, { message: sails._t(locale, 'invalid token') });
         }
 
-        if (decoded.id !== user.id) {
+        // Both tokens are signed with the same secret: check the type, or the
+        // local (password) token could be replayed as the SMS one.
+        if (decoded.id !== user.id || decoded.localLoginToken !== true) {
           sails.config.customLogger.log('error', `Decoded local token ID does not match user ID for user with MongoID: ${req.body.user}`, null, 'message');
           return cb(null, false, { message: sails._t(locale, 'invalid token') });
         }
@@ -272,7 +274,7 @@ passport.use(
               return cb(null, false, { message: sails._t(locale, 'invalid token') });
             }
 
-            if (decoded.id !== user.id) {
+            if (decoded.id !== user.id || decoded.smsToken !== true) {
               sails.config.customLogger.log('error', `Decoded SMS token ID does not match user ID for user with MongoID: ${req.body.user}`, null, 'message');
               return cb(null, false, { message: sails._t(locale, 'invalid token') });
             }

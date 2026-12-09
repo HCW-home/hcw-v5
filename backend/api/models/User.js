@@ -134,7 +134,7 @@ module.exports = {
   },
 
   customToJSON() {
-    return _.omit(this, ['password', 'smsVerificationCode']);
+    return _.omit(this, ['password', 'smsVerificationCode', 'resetPasswordToken']);
   },
 
   async beforeCreate(user, cb) {

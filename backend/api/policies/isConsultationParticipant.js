@@ -1,12 +1,12 @@
+const resolveConsultationId = require("./utils/resolveConsultationId");
 module.exports = async function (req, res, proceed) {
-  let consultationId = (req.body ? req.body.consultation : null) || req.params.consultation;
-  if (req.query.where) {
-    try {
-      consultationId = JSON.parse(req.query.where).consultation;
-    } catch (err) {
-      sails.config.customLogger.log('error', 'Invalid where parameter in consultation middleware', { error: err.message }, 'message', req.user?.id);
-      return res.badRequest('invalid where parameter');
-    }
+  const { id: consultationId, error } = resolveConsultationId(req);
+  if (error) {
+    sails.config.customLogger.log('warn', `Rejected consultation id: ${error}`, null, 'message', req.user?.id);
+    return res.badRequest(error);
+  }
+  if (!consultationId) {
+    return res.notFound();
   }
   let consultation;
   let consultationExists;

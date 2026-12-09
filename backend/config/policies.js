@@ -123,8 +123,8 @@ module.exports.policies = {
   InviteController: {
     "*": false,
     invite: ["isLoggedIn", "canInvite", "setPublicInviteOwner"],
-    resend: ["isLoggedIn", "canInvite"],
-    revoke: ["isLoggedIn", "canInvite"],
+    resend: ["isLoggedIn", "canInvite", "isInviteOwner"],
+    revoke: ["isLoggedIn", "canInvite", "isInviteOwner"],
     findByConsultation: ["isLoggedIn", "isConsultationOwner"],
     getConsultation: ["isLoggedIn", "isInviteOwner"],
     getInvite: ["isLoggedIn", "canInvite", "isInviteOwner"],

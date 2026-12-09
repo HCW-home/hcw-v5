@@ -1,9 +1,17 @@
+const resolveConsultationId = require("./utils/resolveConsultationId");
 
 module.exports = async function (req, res, proceed) {
 
   let consultation;
   const { user } = req;
-  const consultationId = req.body.consultation || req.params.consultation;
+  const { id: consultationId, error } = resolveConsultationId(req);
+  if (error) {
+    sails.config.customLogger.log('warn', `Rejected consultation id: ${error}`, null, 'message', user?.id);
+    return res.badRequest(error);
+  }
+  if (!consultationId) {
+    return res.forbidden();
+  }
 
   if (user.role === sails.config.globals.ROLE_DOCTOR || user.role === sails.config.globals.ROLE_ADMIN) {
     const consultationData = await Consultation.findOne({ id: consultationId }).populate('queue');
@@ -32,13 +40,13 @@ module.exports = async function (req, res, proceed) {
 
   if (user.role === sails.config.globals.ROLE_NURSE || user.role === sails.config.globals.ROLE_PATIENT) {
     consultation = await Consultation.findOne(
-        { owner: user.id, _id: req.body.consultation || req.params.consultation }
+        { owner: user.id, _id: consultationId }
     );
   }
 
   if (user.role === sails.config.globals.ROLE_EXPERT) {
     consultation = await Consultation.findOne({
-      id: req.body.consultation,
+      id: consultationId,
       experts: req.user.id
     });
   }
