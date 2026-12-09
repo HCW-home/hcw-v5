@@ -1,102 +1,114 @@
-<div *ngIf="!accepted" class="bounds incoming">
-  <ion-grid>
-    <ion-row style="height: 25%; width: 100%"></ion-row>
-    <ion-row>
-      <ion-col>
-        <ion-row>
-          <img class="logo" src="assets/icons/Call-incoming.svg" alt="" />
-        </ion-row>
-        <ion-row>
-          <ion-title *ngIf="user" class="doctor-title">
-              @if (configService.shouldHideCallerName(currentUser?.role)) {
+@if (!accepted) {
+  <div class="bounds incoming">
+    <ion-grid>
+      <ion-row style="height: 25%; width: 100%"></ion-row>
+      <ion-row>
+        <ion-col>
+          <ion-row>
+            <img class="logo" src="assets/icons/Call-incoming.svg" alt="" />
+          </ion-row>
+          <ion-row>
+            @if (user) {
+              <ion-title class="doctor-title">
+                @if (configService.shouldHideCallerName(currentUser?.role)) {
                   {{'videoRoom.caller' | translate}}
-              } @else {
-                {{user.firstName }} {{user.lastName | uppercase }}
-              }
-            <br />
-            <strong *ngIf="message?.type === 'audioCall'; else videoCall">
-              {{'videoRoom.audioCall' | translate}}
-            </strong>
-            <ng-template #videoCall>
-              <strong >
-                {{'videoRoom.videoCall' | translate}}
-              </strong>
-            </ng-template>
-          </ion-title>
-        </ion-row>
-        <ion-row>
-          <ion-button (click)="joinToSession()" class="accept-btn"
-            >{{ 'videoRoom.accept' | translate }}</ion-button
-          >
-        </ion-row>
-
-        <ion-row>
-          <ion-button
-            (click)="rejectCall()"
-            class="refuse-btn"
-            color="transparent"
-            >{{ 'videoRoom.refuse' | translate }}</ion-button
-          >
-        </ion-row>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
-</div>
-<div
-  class="video--main"
-  [ngClass]="{'fullScreen': isFullScreen , 'halfScreen':!isFullScreen, 'audioOnly': audioOnly, 'ios--main-video':this.platform.is('ios'), 'none-ios--main-video':!this.platform.is('ios')}"
->
-  <!-- Main video -->
-  <div
-    *ngIf="accepted && !audioOnly"
-    #mainStream
-    [ngDraggable]="true"
-    id="localUser"
-    [ngClass]="{'localUserHalfScreen': !isFullScreen }"
-  >
-    <app-peer-video
-      #streamComponentLocal
-      *ngIf="myCamStream"
-      [stream]="myCamStream"
-      [id]="myCamStream.mediaStream.id"
-    ></app-peer-video>
-  </div>
-
-  <div
-    [ngClass]="{'ringing': !this.remoteUsers.length, 'ios-bounds':this.platform.is('ios'), 'none-ios-bounds':!this.platform.is('ios')}"
-    id="layout"
-    class="bounds"
-    style="display: flex"
-    (click)="toggleButtons()"
-  >
-    <ng-container *ngIf="accepted">
-      <div *ngIf="audioOnly || noWebCam" class="audio-overlay">
-        <ion-row>
-          <ion-title *ngIf="user" class="doctor-title">
-            <strong>{{ 'videoRoom.callInProgress' | translate }}</strong>
-          </ion-title>
-        </ion-row>
+                } @else {
+                  {{user.firstName }} {{user.lastName | uppercase }}
+                }
+                <br />
+                @if (message?.type === 'audioCall') {
+                  <strong>
+                    {{'videoRoom.audioCall' | translate}}
+                  </strong>
+                } @else {
+                  <strong >
+                    {{'videoRoom.videoCall' | translate}}
+                  </strong>
+                }
+              </ion-title>
+            }
+          </ion-row>
+          <ion-row>
+            <ion-button (click)="joinToSession()" class="accept-btn"
+              >{{ 'videoRoom.accept' | translate }}</ion-button
+              >
+            </ion-row>
+            <ion-row>
+              <ion-button
+                (click)="rejectCall()"
+                class="refuse-btn"
+                color="transparent"
+                >{{ 'videoRoom.refuse' | translate }}</ion-button
+                >
+              </ion-row>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
       </div>
-
-      <!-- Remotes -->
-      <div
-        *ngFor="let user of this.remoteUsers; trackBy: trackByPeerId"
-        class="OT_root OT_publisher OT_remote custom-class OV_big remote-user"
+    }
+    <div
+      class="video--main"
+      [ngClass]="{'fullScreen': isFullScreen , 'halfScreen':!isFullScreen, 'audioOnly': audioOnly, 'ios--main-video':this.platform.is('ios'), 'none-ios--main-video':!this.platform.is('ios')}"
       >
-        <ng-container *ngFor="let stream of user.streams; trackBy: trackByStreamId">
-          <app-peer-video
-            *ngIf="stream.kind  === 'video'"
-            [stream]="stream"
-          ></app-peer-video>
+      <!-- Main video -->
+      @if (accepted && !audioOnly) {
+        <div
+          #mainStream
+          [ngDraggable]="true"
+          id="localUser"
+          [ngClass]="{'localUserHalfScreen': !isFullScreen }"
+          >
+          @if (myCamStream) {
+            <app-peer-video
+              #streamComponentLocal
+              [stream]="myCamStream"
+              [id]="myCamStream.mediaStream.id"
+            ></app-peer-video>
+          }
+        </div>
+      }
 
-          <app-peer-audio *ngIf="stream.kind  === 'audio'" [stream]="stream">
-          </app-peer-audio>
-        </ng-container>
+      <div
+        [ngClass]="{'ringing': !this.remoteUsers.length, 'ios-bounds':this.platform.is('ios'), 'none-ios-bounds':!this.platform.is('ios')}"
+        id="layout"
+        class="bounds"
+        style="display: flex"
+        (click)="toggleButtons()"
+        >
+        @if (accepted) {
+          @if (audioOnly || noWebCam) {
+            <div class="audio-overlay">
+              <ion-row>
+                @if (user) {
+                  <ion-title class="doctor-title">
+                    <strong>{{ 'videoRoom.callInProgress' | translate }}</strong>
+                  </ion-title>
+                }
+              </ion-row>
+            </div>
+          }
+          <!-- Remotes -->
+          @for (user of this.remoteUsers; track trackByPeerId($index, user)) {
+            <div
+              class="OT_root OT_publisher OT_remote custom-class OV_big remote-user"
+              >
+              @for (stream of user.streams; track trackByStreamId($index, stream)) {
+                @if (stream.kind  === 'video') {
+                  <app-peer-video
+                    [stream]="stream"
+                  ></app-peer-video>
+                }
+                @if (stream.kind  === 'audio') {
+                  <app-peer-audio [stream]="stream">
+                  </app-peer-audio>
+                }
+              }
+            </div>
+          }
+        }
       </div>
-    </ng-container>
-  </div>
 
-  <ion-fab
+      <ion-fab
     style="
       z-index: 1111;
       transform: translateZ(1px);
@@ -107,61 +119,66 @@
       align-items: center;
       justify-content: center;
     "
-    vertical="bottom"
-    horizontal="center"
-    id="exitButton"
-    [ngClass]="{'fixed': !isFullScreen}"
-    [@slideTopBottom]="buttonsVisibility"
-  >
-    <ion-fab-button class="controller white-bg" (click)="camStatusChanged()">
-      <img
-        *ngIf="camStatus === 'on'"
-        style="float: left; width: 1.2em; height: 1.2em"
-        src="assets/icons/icon-cameraOn.svg"
-      />
-      <img
-        *ngIf="camStatus === 'off'"
-        style="float: left; width: 1.2em; height: 1.2em"
-        src="assets/icons/icon-cameraOff.svg"
-      />
-    </ion-fab-button>
-    <ion-fab-button
-      *ngIf="!audioOnly && !noWebCam"
-      class="controller white-bg"
-      (click)="toggleCamera()"
-    >
-      <img
-        style="float: left; width: 1.2em; height: 1.2em"
-        src="assets/icons/icon-toogle-camera.svg"
-      />
-    </ion-fab-button>
-    <ion-fab-button class="controller white-bg" (click)="muteStatusChanged()">
-      <img
-              *ngIf="muteStatus === 'on'"
+        vertical="bottom"
+        horizontal="center"
+        id="exitButton"
+        [ngClass]="{'fixed': !isFullScreen}"
+        [@slideTopBottom]="buttonsVisibility"
+        >
+        <ion-fab-button class="controller white-bg" (click)="camStatusChanged()">
+          @if (camStatus === 'on') {
+            <img
+              style="float: left; width: 1.2em; height: 1.2em"
+              src="assets/icons/icon-cameraOn.svg"
+              />
+          }
+          @if (camStatus === 'off') {
+            <img
+              style="float: left; width: 1.2em; height: 1.2em"
+              src="assets/icons/icon-cameraOff.svg"
+              />
+          }
+        </ion-fab-button>
+        @if (!audioOnly && !noWebCam) {
+          <ion-fab-button
+            class="controller white-bg"
+            (click)="toggleCamera()"
+            >
+            <img
+              style="float: left; width: 1.2em; height: 1.2em"
+              src="assets/icons/icon-toogle-camera.svg"
+              />
+          </ion-fab-button>
+        }
+        <ion-fab-button class="controller white-bg" (click)="muteStatusChanged()">
+          @if (muteStatus === 'on') {
+            <img
               style="float: left; width: 1.2em; height: 1.2em"
               src="assets/icons/mic-on.svg"
-      />
-      <img
-              *ngIf="muteStatus === 'off'"
+              />
+          }
+          @if (muteStatus === 'off') {
+            <img
               style="float: left; width: 1.2em; height: 1.2em"
               src="assets/icons/mic-off.svg"
-      />
-    </ion-fab-button>
-    <ion-fab-button class="controller white-bg" color="danger" (click)="exitSession()">
-      <img
-        style="float: left; width: 1.2em; height: 1.2em"
-        src="assets/icons/icon-hangup.svg"
-      />
-    </ion-fab-button>
-    <div style="position: relative">
-      <ion-fab-button class="controller white-bg" (click)="toggleFullScreen()">
-        <img
-          style="float: left; width: 1.2em; height: 1.2em"
-          src="assets/icons/icon-enlarge.svg"
-        />
-      </ion-fab-button>
-      <ion-badge
-        *ngIf="consultation && consultation.unreadCount"
+              />
+          }
+        </ion-fab-button>
+        <ion-fab-button class="controller white-bg" color="danger" (click)="exitSession()">
+          <img
+            style="float: left; width: 1.2em; height: 1.2em"
+            src="assets/icons/icon-hangup.svg"
+            />
+        </ion-fab-button>
+        <div style="position: relative">
+          <ion-fab-button class="controller white-bg" (click)="toggleFullScreen()">
+            <img
+              style="float: left; width: 1.2em; height: 1.2em"
+              src="assets/icons/icon-enlarge.svg"
+              />
+          </ion-fab-button>
+          @if (consultation && consultation.unreadCount) {
+            <ion-badge
         style="
           z-index: 200;
           position: absolute;
@@ -173,11 +190,12 @@
           height: 20px;
           text-align: center;
         "
-        color="danger"
-        >{{consultation.unreadCount}}</ion-badge
-      >
-    </div>
-  </ion-fab>
+              color="danger"
+              >{{consultation.unreadCount}}</ion-badge
+              >
+            }
+          </div>
+        </ion-fab>
 
-  <!-- </ion-content> -->
-</div>
+      <!-- </ion-content> -->
+    </div>

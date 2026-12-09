@@ -3,7 +3,7 @@
     <div class="container">
       <div
         style="color: #ffffff; text-align: center;"
-      >
+        >
         <ion-icon class="attach-icon" slot="icon-only" name="attach"></ion-icon>
         <h4>
           {{ 'chooseAttachement.send' | translate }} <br />
@@ -17,17 +17,18 @@
         {{ 'chooseAttachement.fromThePhone' | translate }}
       </button>
       <!-- <button class="submit-btn" mat-button (click)="chooseFile()" >
-          Laisser un message audio
-         </button> -->
-      <ion-button (click)="dismiss()" class="dismiss-btn" color="transparent"
-        >{{ 'chooseAttachement.cancel' | translate }}</ion-button
+      Laisser un message audio
+    </button> -->
+    <ion-button (click)="dismiss()" class="dismiss-btn" color="transparent"
+      >{{ 'chooseAttachement.cancel' | translate }}</ion-button
       >
     </div>
   </div>
-  <input
-    *ngIf="!isNativeApp()"
-    type="file"
-    style="display: none"
-    id="input-file"
-  />
+  @if (!isNativeApp()) {
+    <input
+      type="file"
+      style="display: none"
+      id="input-file"
+      />
+  }
 </ion-content>

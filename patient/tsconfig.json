@@ -19,10 +19,6 @@
     "typeRoots": [
       "node_modules/@types"
     ],
-    "lib": [
-      "es2018",
-      "dom"
-    ],
     "esModuleInterop": true,
     "skipLibCheck": true,
     "useDefineForClassFields": false
