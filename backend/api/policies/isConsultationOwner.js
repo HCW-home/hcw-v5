@@ -1,4 +1,5 @@
 const resolveConsultationId = require("./utils/resolveConsultationId");
+const doctorHasConsultationAccess = require("./utils/doctorHasConsultationAccess");
 module.exports = async function (req, res, proceed) {
   const { id: consultationId, error } = resolveConsultationId(req);
   if (error) {
@@ -34,51 +35,7 @@ module.exports = async function (req, res, proceed) {
       owner: req.user.id,
     });
   } else if (role === "doctor" || role === "admin") {
-    // Check if the user does have access to this specific consultation
-    consultation = null;
-    let acceptedByMyselfOrDoctor = 0;
-    let acceptedBySomeoneElse = 0;
-    // If the authenticated account accepted it, allow access...
-    acceptedByMyselfOrDoctor = await Consultation.count({
-      id: consultationId,
-      or: [{ acceptedBy: req.user.id }, { doctor: req.user.id }],
-    });
-
-    if (acceptedByMyselfOrDoctor) {
-      consultation = 1;
-    } else {
-      // Check if the consultation belongs to a shared queue the user has access to
-      const consultationData = await Consultation.findOne({ id: consultationId }).populate('queue');
-      if (consultationData && consultationData.queue && consultationData.queue.shareWhenOpened) {
-        const userHasQueueAccess = req.user.viewAllQueues ||
-          (req.user.allowedQueues && req.user.allowedQueues.some(q => q.id.toString() === consultationData.queue.id.toString()));
-        if (userHasQueueAccess) {
-          consultation = 1;
-        }
-      }
-      if (!consultation) {
-        acceptedBySomeoneElse = await Consultation.count({
-          id: consultationId,
-          and: [
-            { acceptedBy: { "!=": null } },
-            { acceptedBy: { "!=": req.user.id } },
-          ],
-        });
-
-        if (acceptedBySomeoneElse) {
-          consultation = 0;
-        } else {
-          const myQueues = req.user.allowedQueues;
-          if (myQueues) {
-            consultation = await Consultation.count({
-              id: consultationId,
-              acceptedBy: null,
-              queue: { in: myQueues.map((q) => q.id) },
-            });
-          }
-        }
-      }
-    }
+    consultation = await doctorHasConsultationAccess(req.user, consultationId);
   } else if (role === "scheduler") {
     consultation = await Consultation.count({
       id: consultationId,

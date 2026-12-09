@@ -3,6 +3,32 @@ const InviteController = require('./InviteController');
 const { statusMap, reverseStatusMap } = require('../services/FhirService');
 const { escapeHtml, sanitizeMetadata } = require('../utils/helpers');
 
+/**
+ * Whether the user may read or change a FHIR appointment (a PublicInvite).
+ * Like the FHIR Encounter endpoints, admins and schedulers (integration
+ * accounts) see every appointment; doctors and nurses only the ones they are
+ * the doctor of, that they created, or that belong to one of their queues.
+ */
+function canAccessFhirInvite(user, invite) {
+  if (!user || !invite) {
+    return false;
+  }
+  if (user.role === 'admin' || user.role === 'scheduler') {
+    return true;
+  }
+  const asString = (value) => (value && value.toString ? value.toString() : value);
+  const userId = asString(user.id);
+  if (asString(invite.doctor) === userId || asString(invite.invitedBy) === userId) {
+    return true;
+  }
+  const queueId = asString(invite.queue);
+  if (!queueId) {
+    return false;
+  }
+  return Boolean(user.viewAllQueues)
+    || (user.allowedQueues || []).some((q) => asString(q.id) === queueId);
+}
+
 async function determineStatus(phoneNumber, smsProviders, whatsappConfig) {
   let canSendSMS = false;
   let canSendWhatsApp = false;
@@ -150,7 +176,7 @@ module.exports = {
       }
 
       const existingInvite = await PublicInvite.findOne({ id: appointmentId });
-      if (!existingInvite) {
+      if (!existingInvite || !canAccessFhirInvite(req.user, existingInvite)) {
         return res.status(404).json({ error: 'Appointment not found' });
       }
 
@@ -284,6 +310,9 @@ module.exports = {
       const results = [];
 
       for (const invite of invites) {
+        if (!canAccessFhirInvite(req.user, invite)) {
+          continue;
+        }
         const appointment = JSON.parse(JSON.stringify(invite.fhirData));
 
         const inviteId = invite.id || (invite._id ? invite._id.toString() : null);
@@ -423,7 +452,7 @@ module.exports = {
         sails.config.customLogger.log('warn', `getFhirAppointment: Appointment not found with id: ${id}`, null, 'message', req.user?.id);
       }
 
-      if (!publicInvite || !publicInvite.fhirData) {
+      if (!publicInvite || !publicInvite.fhirData || !canAccessFhirInvite(req.user, publicInvite)) {
         return res.status(404).json({ error: 'Appointment not found or FHIR data missing', requestedId: id });
       }
 
@@ -530,6 +559,14 @@ module.exports = {
 
       if (!id) {
         return res.status(404).json({ error: 'Id is required' });
+      }
+
+      if (typeof id !== 'string') {
+        return res.status(400).json({ error: 'Invalid id' });
+      }
+      const existingInvite = await PublicInvite.findOne({ id });
+      if (!existingInvite || !canAccessFhirInvite(req.user, existingInvite)) {
+        return res.status(404).json({ error: 'Appointment not found' });
       }
 
       const deletedInvite = await PublicInvite.destroyOne({

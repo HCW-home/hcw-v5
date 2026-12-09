@@ -4,6 +4,9 @@ module.exports = {
   sendExpertLink: async function(req, res) {
     try {
       const { to, consultationId, messageService } = req.body;
+      if (typeof to !== 'string' || !to) {
+        return res.badRequest({ message: 'invalid recipient' });
+      }
       const { locale } = req.headers || {};
       let consultation = await Consultation.findOne({ id: consultationId }).populate('doctor');
       if (consultation && !consultation.expertToken) {

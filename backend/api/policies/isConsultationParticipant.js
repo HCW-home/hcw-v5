@@ -1,4 +1,5 @@
 const resolveConsultationId = require("./utils/resolveConsultationId");
+const doctorHasConsultationAccess = require("./utils/doctorHasConsultationAccess");
 module.exports = async function (req, res, proceed) {
   const { id: consultationId, error } = resolveConsultationId(req);
   if (error) {
@@ -31,24 +32,7 @@ module.exports = async function (req, res, proceed) {
         owner: req.user.id
       });
     } else if (req.user.role === 'doctor' || req.user.role === 'admin') {
-      consultation = await Consultation.count({
-        id: consultationId,
-        or: [
-          { acceptedBy: req.user.id, _id: consultationId },
-          { acceptedBy: null }
-        ]
-      });
-
-      if (!consultation) {
-        const consultationData = await Consultation.findOne({ id: consultationId }).populate('queue');
-        if (consultationData && consultationData.queue && consultationData.queue.shareWhenOpened) {
-          const userHasQueueAccess = req.user.viewAllQueues ||
-            (req.user.allowedQueues && req.user.allowedQueues.some(q => q.id.toString() === consultationData.queue.id.toString()));
-          if (userHasQueueAccess) {
-            consultation = 1;
-          }
-        }
-      }
+      consultation = await doctorHasConsultationAccess(req.user, consultationId);
     } else if (req.user.role === 'translator') {
       consultation = await Consultation.count({
         id: consultationId,

@@ -1859,16 +1859,18 @@ module.exports = {
   },
 
   async patientFeedback(req, res) {
+    // Use the consultation the policy checked, not an id from the body
+    const consultationId = escapeHtml(req.params.consultation);
     try {
-      await Consultation.updateOne({ id: req.body.consultationId }).set({
+      await Consultation.updateOne({ id: consultationId }).set({
         patientRating: req.body.rating || '',
         patientComment: req.body.comment,
       });
-      await AnonymousConsultation.updateOne({ consultationId: req.body.consultationId }).set({
+      await AnonymousConsultation.updateOne({ consultationId: consultationId }).set({
         patientRating: req.body.rating || '',
         patientComment: req.body.comment,
       });
-      sails.config.customLogger.log('info', `Patient feedback updated for consultationId ${req.body.consultationId}`, null, 'server-action', req.user?.id);
+      sails.config.customLogger.log('info', `Patient feedback updated for consultationId ${consultationId}`, null, 'server-action', req.user?.id);
       return res.json({ status: 200 });
     } catch (error) {
       sails.config.customLogger.log('error', 'Error updating patient feedback', { error: error?.message || error }, 'server-action', req.user?.id);
@@ -1903,7 +1905,14 @@ module.exports = {
         .populate('queue')
         .populate('owner');
       sails.config.customLogger.log('info', `Fetched consultations for CSV export count ${consultations.length}`, null, 'server-action', req.user?.id);
-      const mappedConsultations = consultations.map(Consultation.getConsultationReport);
+      // Free-text fields (comments, names) come from users: neutralize values a
+      // spreadsheet would run as a formula when the export is opened.
+      const neutralizeFormula = (value) => (
+        typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+      );
+      const mappedConsultations = consultations
+        .map(Consultation.getConsultationReport)
+        .map(row => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, neutralizeFormula(value)])));
       const fields = Consultation.columns.map(c => c.colName);
       const opts = { fields };
       const parser = new json2csv.Parser();
