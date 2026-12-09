@@ -24,13 +24,14 @@
     "@angular/platform-browser": "^21.2.27",
     "@angular/platform-browser-dynamic": "^21.2.27",
     "@angular/router": "^21.2.27",
-    "@ngx-translate/core": "^15.0.0",
-    "@ngx-translate/http-loader": "^7.0.0",
+    "@ngx-translate/core": "^17.0.0",
+    "@ngx-translate/http-loader": "^17.0.0",
     "core-js": "^3",
     "date-fns": "^2.30.0",
     "google-libphonenumber": "^3.2.40",
     "hcw-stream-lib": "0.0.30",
-    "jspdf": "^3.0.2",
+    "jspdf": "^4.2.1",
+    "marked": "^17.0.1",
     "moment-timezone": "^0.5.48",
     "ngx-markdown": "21.3.0",
     "ngx-ui-tour-md-menu": "16",
@@ -84,8 +85,9 @@
     "qs": "6.15.3",
     "follow-redirects": "1.16.0",
     "lodash": "4.18.0",
-    "socket.io-parser": "4.2.6",
+    "socket.io-parser": "4.2.7",
     "engine.io": "6.6.7",
-    "ws": "8.20.1"
+    "ws": "8.23.1",
+    "dompurify": "^3.5.1"
   }
 }

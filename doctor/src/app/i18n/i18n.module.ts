@@ -1,15 +1,10 @@
 import { NgModule } from '@angular/core';
 import {
-  HttpClient,
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
-import {
-  TranslateLoader,
-  TranslateModule,
-  TranslateService,
-} from '@ngx-translate/core';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { ConfigService } from '../core/config.service';
 
 export let supportedLanguages = ['en', 'fr', 'es', 'kk', 'uk', 'ru'];
@@ -17,11 +12,7 @@ export let supportedLanguages = ['en', 'fr', 'es', 'kk', 'uk', 'ru'];
 @NgModule({
   imports: [
     TranslateModule.forRoot({
-      loader: {
-        provide: TranslateLoader,
-        useFactory: translateLoaderFactory,
-        deps: [HttpClient],
-      },
+      loader: provideTranslateHttpLoader(),
     }),
   ],
   exports: [TranslateModule],
@@ -57,8 +48,4 @@ export class I18nModule {
 
     translate.setDefaultLang(supportedLanguages[0]);
   }
-}
-
-export function translateLoaderFactory(httpClient: HttpClient) {
-  return new TranslateHttpLoader(httpClient);
 }
