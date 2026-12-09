@@ -18,7 +18,10 @@ import {
   ShowOnDirtyErrorStateMatcher,
 } from '@angular/material/core';
 
-import { HttpClientModule } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { JwtInterceptor } from './auth/jwt.interceptor';
@@ -320,11 +323,11 @@ const routes: Routes = [
     ConsultationNotFoundComponent,
     WebviewWarningComponent,
   ],
+  bootstrap: [AppComponent],
   imports: [
     BrowserAnimationsModule,
     BrowserModule,
     SharedModule,
-    HttpClientModule,
     RouterModule.forRoot(routes),
     I18nModule,
     HugAngularLibModule,
@@ -370,7 +373,7 @@ const routes: Routes = [
       deps: [ConfigService],
       multi: true,
     },
+    provideHttpClient(withInterceptorsFromDi()),
   ],
-  bootstrap: [AppComponent],
 })
 export class AppModule {}

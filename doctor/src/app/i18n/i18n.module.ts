@@ -1,5 +1,9 @@
 import { NgModule } from '@angular/core';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import {
+  HttpClient,
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import {
   TranslateLoader,
   TranslateModule,
@@ -12,7 +16,6 @@ export let supportedLanguages = ['en', 'fr', 'es', 'kk', 'uk', 'ru'];
 
 @NgModule({
   imports: [
-    HttpClientModule,
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,
@@ -22,6 +25,7 @@ export let supportedLanguages = ['en', 'fr', 'es', 'kk', 'uk', 'ru'];
     }),
   ],
   exports: [TranslateModule],
+  providers: [provideHttpClient(withInterceptorsFromDi())],
 })
 export class I18nModule {
   constructor(translate: TranslateService, config: ConfigService) {
