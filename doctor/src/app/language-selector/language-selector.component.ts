@@ -15,9 +15,11 @@ import { AuthService } from '../auth/auth.service';
         <mat-select
           [(value)]="selectedLanguage"
           (selectionChange)="onLanguageSelect($event)">
-          <mat-option *ngFor="let lang of supportedLanguages" [value]="lang">
-            {{ 'selectLanguage.' + lang | translate }}
-          </mat-option>
+          @for (lang of supportedLanguages; track lang) {
+            <mat-option [value]="lang">
+              {{ 'selectLanguage.' + lang | translate }}
+            </mat-option>
+          }
         </mat-select>
       </mat-form-field>
     </div>

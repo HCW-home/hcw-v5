@@ -1,4 +1,4 @@
-<ng-container *ngIf="isLoggedIn">
+@if (isLoggedIn) {
   <mat-drawer-container class="container">
     <mat-drawer
       #sidenav
@@ -7,18 +7,18 @@
       [mode]="isMobile ? 'over' : 'side'"
       [opened]="!isMobile">
       <div class="main-logo-wrapper">
-        <img
-          class="main-logo"
-          *ngIf="configService.config.logo && !imageError; else defaultLogo"
-          [src]="configService.config.logo"
-          (error)="onImageError()"
-          alt="@" />
+        @if (configService.config.logo && !imageError) {
+          <img
+            class="main-logo"
+            [src]="configService.config.logo"
+            (error)="onImageError()"
+            alt="@" />
+        } @else {
+          <div class="at">
+            &#64; <span>{{ 'login.home' | translate }}</span>
+          </div>
+        }
       </div>
-      <ng-template #defaultLogo>
-        <div class="at">
-          &#64; <span>{{ 'login.home' | translate }}</span>
-        </div>
-      </ng-template>
       <mat-list class="menu-list">
         <a
           mat-list-item
@@ -38,7 +38,7 @@
             svgIcon="queue"
             matBadgePosition="below after"
             [matBadge]="pendingConsultations || ''"
-            matBadgeColor="warn"></mat-icon>
+          matBadgeColor="warn"></mat-icon>
           <span class="btn-text">{{ 'app.waitingRoom' | translate }}</span>
         </a>
         <a
@@ -52,7 +52,7 @@
             [matBadgeHidden]="false"
             matBadgePosition="below after"
             [matBadge]="activeConsultations || ''"
-            matBadgeColor="warn"></mat-icon>
+          matBadgeColor="warn"></mat-icon>
           <span class="btn-text">{{
             'app.openedConsultation' | translate
           }}</span>
@@ -68,7 +68,6 @@
             'app.consultationHistory' | translate
           }}</span>
         </a>
-
         <a
           mat-list-item
           routerLink="/invitations"
@@ -78,7 +77,6 @@
           <mat-icon svgIcon="invite"></mat-icon>
           <span class="btn-text">{{ 'app.invites' | translate }}</span>
         </a>
-
         <a
           mat-list-item
           routerLink="/test-media"
@@ -89,19 +87,22 @@
         </a>
       </mat-list>
     </mat-drawer>
-
     <mat-drawer-content>
       <div class="content">
         <div>
-          <router-outlet *ngIf="navigated"></router-outlet>
+          @if (navigated) {
+            <router-outlet></router-outlet>
+          }
         </div>
-        <ng-container *ngIf="markdownExists && showFooter">
+        @if (markdownExists && showFooter) {
           <app-footer [markdownUrl]="markdownUrl"></app-footer>
-        </ng-container>
+        }
       </div>
     </mat-drawer-content>
   </mat-drawer-container>
-</ng-container>
+}
 
-<router-outlet *ngIf="!isLoggedIn"></router-outlet>
+@if (!isLoggedIn) {
+  <router-outlet></router-outlet>
+}
 <tour-step-template></tour-step-template>

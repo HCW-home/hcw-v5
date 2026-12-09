@@ -22,11 +22,12 @@
 </div>
 <div mat-dialog-content class="image-viewer-content">
   <div class="image-viewer-wrapper">
-    <img
-      *ngIf="safeUrl"
-      class="image-viewer-image"
-      [src]="safeUrl"
-      [alt]="data.alt || 'Image'" />
+    @if (safeUrl) {
+      <img
+        class="image-viewer-image"
+        [src]="safeUrl"
+        [alt]="data.alt || 'Image'" />
+    }
   </div>
 </div>
 <div mat-dialog-actions class="image-viewer-footer">

@@ -9,7 +9,9 @@ import {supportedLanguages} from "../i18n/i18n.module";
       <mat-icon [ngStyle]="{'color':'white'}">language</mat-icon>
       <mat-form-field style="width: 100px">
         <select matNativeControl [(ngModel)]="selectedLanguage" (change)="onLanguageSelect($event.target)">
-          <option *ngFor="let lang of supportedLanguages" [value]="lang">{{ 'inviteForm.' + lang | translate}}</option>
+          @for (lang of supportedLanguages; track lang) {
+            <option [value]="lang">{{ 'inviteForm.' + lang | translate}}</option>
+          }
         </select>
       </mat-form-field>
 

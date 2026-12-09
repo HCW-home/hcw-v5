@@ -15,79 +15,94 @@
   (click)="checkControlStatus()"
   [ngClass]="{ 'h-0': !accepted }">
   <div id="layout" style="height: 100%; display: flex" class="bounds">
-    <ng-container *ngIf="accepted">
-      <div *ngIf="connecting" class="connection-overlay">
-        <div class="connection-spinner"></div>
-        <span>{{ 'consultation.connectingToVideoServer' | translate }}</span>
-      </div>
-
-      <div *ngIf="!connecting && reconnecting" class="connection-overlay">
-        <div class="connection-spinner"></div>
-        <span>{{ 'consultation.reconnecting' | translate }}</span>
-      </div>
-
-      <div *ngIf="!connecting && myCamStream && remoteUsers.length === 0" class="connection-overlay">
-        <span>{{ 'consultation.waitingForPatient' | translate }}</span>
-      </div>
-
-      <div
-        *ngIf="camStatus === 'on'"
-        #mainStream
-        cdkDrag
-        class="OT_root OT_publisher OT_main custom-class"
-        id="localUser">
-        <app-peer-video
-          #streamComponentLocal
-          *ngIf="myCamStream"
-          [stream]="myCamStream"
-          [id]="myCamStream.mediaStream.id"></app-peer-video>
-      </div>
-
-      <div *ngIf="screenStream">
-        <app-peer-video-screen
-          [stream]="screenStream"
+    @if (accepted) {
+      @if (connecting) {
+        <div class="connection-overlay">
+          <div class="connection-spinner"></div>
+          <span>{{ 'consultation.connectingToVideoServer' | translate }}</span>
+        </div>
+      }
+      @if (!connecting && reconnecting) {
+        <div class="connection-overlay">
+          <div class="connection-spinner"></div>
+          <span>{{ 'consultation.reconnecting' | translate }}</span>
+        </div>
+      }
+      @if (!connecting && myCamStream && remoteUsers.length === 0) {
+        <div class="connection-overlay">
+          <span>{{ 'consultation.waitingForPatient' | translate }}</span>
+        </div>
+      }
+      @if (camStatus === 'on') {
+        <div
+          #mainStream
+          cdkDrag
+          class="OT_root OT_publisher OT_main custom-class"
+          id="localUser">
+          @if (myCamStream) {
+            <app-peer-video
+              #streamComponentLocal
+              [stream]="myCamStream"
+            [id]="myCamStream.mediaStream.id"></app-peer-video>
+          }
+        </div>
+      }
+      @if (screenStream) {
+        <div>
+          <app-peer-video-screen
+            [stream]="screenStream"
           [id]="screenStream.id"></app-peer-video-screen>
-      </div>
-
+        </div>
+      }
       <!-- Remotes -->
-      <div
-        *ngFor="let user of this.remoteUsers; trackBy: trackByPeerId"
-        class="OT_root OT_publisher OT_remote custom-class OV_big">
-        <ng-container *ngFor="let stream of user.streams; trackBy: trackByStreamId">
-          <app-peer-video
-            *ngIf="stream.kind === 'video'"
-            [stream]="stream"
-            [id]="stream.mediaStream.id"></app-peer-video>
-
-          <app-peer-audio
-            *ngIf="stream.kind === 'audio'"
-            [stream]="stream"></app-peer-audio>
-        </ng-container>
-      </div>
-    </ng-container>
+      @for (user of this.remoteUsers; track trackByPeerId($index, user)) {
+        <div
+          class="OT_root OT_publisher OT_remote custom-class OV_big">
+          @for (stream of user.streams; track trackByStreamId($index, stream)) {
+            @if (stream.kind === 'video') {
+              <app-peer-video
+                [stream]="stream"
+              [id]="stream.mediaStream.id"></app-peer-video>
+            }
+            @if (stream.kind === 'audio') {
+              <app-peer-audio
+              [stream]="stream"></app-peer-audio>
+            }
+          }
+        </div>
+      }
+    }
   </div>
   @if (accepted) {
     <div class="control-buttons-wrapper" [ngClass]="{ show: showControls }">
       <button (click)="camStatusChanged()" color="primary" mat-fab>
-        <mat-icon *ngIf="camStatus === 'on'" svgIcon="camera"></mat-icon>
-        <mat-icon *ngIf="camStatus === 'off'" svgIcon="cameraOff"></mat-icon>
+        @if (camStatus === 'on') {
+          <mat-icon svgIcon="camera"></mat-icon>
+        }
+        @if (camStatus === 'off') {
+          <mat-icon svgIcon="cameraOff"></mat-icon>
+        }
       </button>
       <button (click)="rejectCall()" color="warn" mat-fab class="reject-btn">
         <mat-icon svgIcon="hangup"></mat-icon>
       </button>
       <button (click)="muteStatusChanged()" color="primary" mat-fab>
-        <mat-icon *ngIf="muteStatus === 'on'" svgIcon="mic"></mat-icon>
-        <mat-icon *ngIf="muteStatus === 'off'" svgIcon="micOff"></mat-icon>
+        @if (muteStatus === 'on') {
+          <mat-icon svgIcon="mic"></mat-icon>
+        }
+        @if (muteStatus === 'off') {
+          <mat-icon svgIcon="micOff"></mat-icon>
+        }
       </button>
       <button (click)="resize()" color="primary" class="resize-button" mat-fab>
         <mat-icon svgIcon="enlarge"></mat-icon>
       </button>
       <!--    <button (click)="startScreenSharing()" class="fab accept-btn" mat-button *ngIf="!screenStream">-->
       <!--      <mat-icon svgIcon="shareScreen"></mat-icon>-->
-      <!--    </button>-->
-      <!--    <button (click)="stopScreenSharing()" class="fab accept-btn" mat-button *ngIf="screenStream">-->
-      <!--      <mat-icon svgIcon="stopShareScreen"></mat-icon>-->
-      <!--    </button>-->
-    </div>
-  }
+    <!--    </button>-->
+    <!--    <button (click)="stopScreenSharing()" class="fab accept-btn" mat-button *ngIf="screenStream">-->
+    <!--      <mat-icon svgIcon="stopShareScreen"></mat-icon>-->
+  <!--    </button>-->
+</div>
+}
 </div>

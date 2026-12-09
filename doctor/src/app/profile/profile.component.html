@@ -1,6 +1,6 @@
 <app-top-nav
   [title]="'profile.profile' | translate"
-  [icon]="'stat'"></app-top-nav>
+[icon]="'stat'"></app-top-nav>
 
 <div class="cards-container">
   <mat-card class="card-left">
@@ -12,20 +12,20 @@
         <dt>{{ 'profile.name' | translate }}</dt>
         <dd>{{ currentUser.firstName + ' ' + currentUser.lastName }}</dd>
 
-        <ng-container *ngIf="currentUser.email">
+        @if (currentUser.email) {
           <dt>{{ 'profile.addressEmail' | translate }}</dt>
           <dd>{{ currentUser.email }}</dd>
-        </ng-container>
+        }
 
-        <ng-container *ngIf="currentUser.phoneNumber">
+        @if (currentUser.phoneNumber) {
           <dt>{{ 'profile.phoneNumber' | translate }}</dt>
           <dd>{{ currentUser.phoneNumber }}</dd>
-        </ng-container>
+        }
 
-        <ng-container *ngIf="currentUser.authPhoneNumber">
+        @if (currentUser.authPhoneNumber) {
           <dt>{{ 'profile.smsChallenge' | translate }}</dt>
           <dd>{{ currentUser.authPhoneNumber }}</dd>
-        </ng-container>
+        }
         <dt></dt>
         <dd><app-language-selector (selectedLanguageChange)="onLanguageChange($event)"></app-language-selector></dd>
       </dl>
@@ -65,24 +65,29 @@
             </mat-error>
 
           </mat-form-field>
+          @if (showRadioGroup) {
             <mat-radio-group
-                    [(ngModel)]="messageService"
-                    (ngModelChange)="onMessageServiceChange()"
-                    class="provider-radio-group"
-                    *ngIf="showRadioGroup">
-                <mat-radio-button value="1">{{'profile.whatsapp' | translate}}</mat-radio-button>
-                <mat-radio-button value="2">{{'profile.sms' | translate}}</mat-radio-button>
+              [(ngModel)]="messageService"
+              (ngModelChange)="onMessageServiceChange()"
+              class="provider-radio-group"
+              >
+              <mat-radio-button value="1">{{'profile.whatsapp' | translate}}</mat-radio-button>
+              <mat-radio-button value="2">{{'profile.sms' | translate}}</mat-radio-button>
             </mat-radio-group>
-          <button
-            mat-flat-button
-            color="primary"
-            *ngIf="isSMSPhoneChanged && !isLoading"
-            [disabled]="isLoading"
-            (click)="onSave()">
-            {{ 'profile.save' | translate }}
-            <mat-icon>save</mat-icon>
-          </button>
-          <mat-spinner *ngIf="isLoading" [diameter]="35"></mat-spinner>
+          }
+          @if (isSMSPhoneChanged && !isLoading) {
+            <button
+              mat-flat-button
+              color="primary"
+              [disabled]="isLoading"
+              (click)="onSave()">
+              {{ 'profile.save' | translate }}
+              <mat-icon>save</mat-icon>
+            </button>
+          }
+          @if (isLoading) {
+            <mat-spinner [diameter]="35"></mat-spinner>
+          }
         </dd>
       </dl>
     </div>

@@ -1,7 +1,8 @@
-<div class="OT_widget-container" *ngIf="stream">
+@if (stream) {
+  <div class="OT_widget-container">
     <video #videoElement [id]="'video-' + stream.streamId" autoPlay
-           playsInline
-           muted
+      playsInline
+      muted
     ></video>
-
-</div>
+  </div>
+}

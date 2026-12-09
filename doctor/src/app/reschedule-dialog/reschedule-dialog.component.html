@@ -12,9 +12,11 @@
         required>
       <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
       <mat-datepicker #picker></mat-datepicker>
-      <mat-error *ngIf="rescheduleForm.get('scheduledDate')?.hasError('required')">
-        {{ 'common.required' | translate }}
-      </mat-error>
+      @if (rescheduleForm.get('scheduledDate')?.hasError('required')) {
+        <mat-error>
+          {{ 'common.required' | translate }}
+        </mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full-width">
@@ -24,9 +26,11 @@
         type="time"
         formControlName="scheduledTime"
         required>
-      <mat-error *ngIf="rescheduleForm.get('scheduledTime')?.hasError('required')">
-        {{ 'common.required' | translate }}
-      </mat-error>
+      @if (rescheduleForm.get('scheduledTime')?.hasError('required')) {
+        <mat-error>
+          {{ 'common.required' | translate }}
+        </mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full-width">
@@ -38,13 +42,17 @@
         [matAutocomplete]="auto"
         required>
       <mat-autocomplete #auto="matAutocomplete">
-        <mat-option *ngFor="let tz of filteredTimezones | async" [value]="tz">
-          {{ tz }}
-        </mat-option>
+        @for (tz of filteredTimezones | async; track tz) {
+          <mat-option [value]="tz">
+            {{ tz }}
+          </mat-option>
+        }
       </mat-autocomplete>
-      <mat-error *ngIf="rescheduleForm.get('patientTZ')?.hasError('required')">
-        {{ 'common.required' | translate }}
-      </mat-error>
+      @if (rescheduleForm.get('patientTZ')?.hasError('required')) {
+        <mat-error>
+          {{ 'common.required' | translate }}
+        </mat-error>
+      }
     </mat-form-field>
   </form>
 </mat-dialog-content>
