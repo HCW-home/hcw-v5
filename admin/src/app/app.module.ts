@@ -4,7 +4,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule, HTTP_INTERCEPTORS, HttpClient } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { ConfigService } from './services/config.service';
@@ -59,89 +59,83 @@ export function initializeApp(translate: TranslateService) {
   return () => translate.use('en').toPromise();
 }
 
-@NgModule({
-  declarations: [AppComponent,
-    UsersComponent,
-    LoginComponent,
-    TopNavComponent,
-    QueuesComponent,
-    UserNewComponent,
-    SettingsComponent,
-    UserFormComponent,
-    MediasoupComponent,
-    DialogBoxComponent,
-    DashboardComponent,
-    UserDetailComponent,
-    WhatsappTemplatesComponent,
-    ConfirmationDialogComponent,
-    EditWhatsappTemplateComponent,
-  ],
-  imports: [
-    BrowserModule,
-    FormsModule,
-    MatIconModule,
-    MatCardModule,
-    MatListModule,
-    MatInputModule,
-    MatBadgeModule,
-    DragDropModule,
-    MatTableModule,
-    MatRadioModule,
-    MatChipsModule,
-    MatButtonModule,
-    MatSelectModule,
-    MatDialogModule,
-    AppRoutingModule,
-    MatSidenavModule,
-    MatTooltipModule,
-    HttpClientModule,
-    MatCheckboxModule,
-    MatSnackBarModule,
-    MatFormFieldModule,
-    MatPaginatorModule,
-    ReactiveFormsModule,
-    MatSlideToggleModule,
-    BrowserAnimationsModule,
-    MatProgressSpinnerModule,
-    TranslateModule.forRoot({
-      loader: {
-        provide: TranslateLoader,
-        useFactory: HttpLoaderFactory,
-        deps: [HttpClient]
-      }
-    }),
-  ],
-  providers: [
-    AuthService,
-    {
-      provide: HTTP_INTERCEPTORS,
-      useClass: JwtInterceptor,
-      multi: true
-    },
-    {
-      provide: HTTP_INTERCEPTORS,
-      useClass: ErrorInterceptor,
-      multi: true
-    },
-    {
-      provide: HTTP_INTERCEPTORS,
-      useClass: WithCredentialsInterceptor,
-      multi: true
-    },
-    {
-      provide: APP_INITIALIZER,
-      useFactory: initializeApp,
-      deps: [TranslateService],
-      multi: true
-    },
-    {
-      provide: APP_INITIALIZER,
-      useFactory: (cs: ConfigService) => () => cs.getConfig(),
-      deps: [ConfigService],
-      multi: true,
-    },
-  ],
-  bootstrap: [AppComponent]
-})
+@NgModule({ declarations: [AppComponent,
+        UsersComponent,
+        LoginComponent,
+        TopNavComponent,
+        QueuesComponent,
+        UserNewComponent,
+        SettingsComponent,
+        UserFormComponent,
+        MediasoupComponent,
+        DialogBoxComponent,
+        DashboardComponent,
+        UserDetailComponent,
+        WhatsappTemplatesComponent,
+        ConfirmationDialogComponent,
+        EditWhatsappTemplateComponent,
+    ],
+    bootstrap: [AppComponent], imports: [BrowserModule,
+        FormsModule,
+        MatIconModule,
+        MatCardModule,
+        MatListModule,
+        MatInputModule,
+        MatBadgeModule,
+        DragDropModule,
+        MatTableModule,
+        MatRadioModule,
+        MatChipsModule,
+        MatButtonModule,
+        MatSelectModule,
+        MatDialogModule,
+        AppRoutingModule,
+        MatSidenavModule,
+        MatTooltipModule,
+        MatCheckboxModule,
+        MatSnackBarModule,
+        MatFormFieldModule,
+        MatPaginatorModule,
+        ReactiveFormsModule,
+        MatSlideToggleModule,
+        BrowserAnimationsModule,
+        MatProgressSpinnerModule,
+        TranslateModule.forRoot({
+            loader: {
+                provide: TranslateLoader,
+                useFactory: HttpLoaderFactory,
+                deps: [HttpClient]
+            }
+        })], providers: [
+        AuthService,
+        {
+            provide: HTTP_INTERCEPTORS,
+            useClass: JwtInterceptor,
+            multi: true
+        },
+        {
+            provide: HTTP_INTERCEPTORS,
+            useClass: ErrorInterceptor,
+            multi: true
+        },
+        {
+            provide: HTTP_INTERCEPTORS,
+            useClass: WithCredentialsInterceptor,
+            multi: true
+        },
+        {
+            provide: APP_INITIALIZER,
+            useFactory: initializeApp,
+            deps: [TranslateService],
+            multi: true
+        },
+        {
+            provide: APP_INITIALIZER,
+            useFactory: (cs: ConfigService) => () => cs.getConfig(),
+            deps: [ConfigService],
+            multi: true,
+        },
+        provideHttpClient(withInterceptorsFromDi()),
+    ] })
 export class AppModule {
 }
