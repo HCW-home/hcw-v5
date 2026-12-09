@@ -29,38 +29,21 @@
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^21.2.32",
-    "@angular-eslint/builder": "16.3.0",
-    "@angular-eslint/eslint-plugin": "16.3.0",
-    "@angular-eslint/eslint-plugin-template": "16.3.0",
-    "@angular-eslint/template-parser": "16.3.0",
     "@angular/cli": "^21.2.32",
     "@angular/compiler-cli": "^21.2.27",
     "@angular/language-service": "^21.2.27",
     "@types/jasmine": "~3.6.0",
-    "@types/jasminewd2": "~2.0.3",
-    "@types/node": "^12.11.1",
-    "@typescript-eslint/eslint-plugin": "5.62.0",
-    "@typescript-eslint/parser": "5.62.0",
-    "eslint": "8.57.0",
+    "@types/node": "^22.0.0",
+    "angular-eslint": "^21.4.0",
+    "eslint": "^9.39.5",
     "jasmine-core": "~3.6.0",
-    "jasmine-spec-reporter": "~5.0.0",
     "karma": "~6.4.4",
     "karma-chrome-launcher": "~3.1.0",
     "karma-coverage-istanbul-reporter": "~3.0.2",
     "karma-jasmine": "~4.0.0",
     "karma-jasmine-html-reporter": "^1.5.0",
     "prettier": "^2.0.2",
-    "ts-node": "~8.3.0",
-    "typescript": "~5.9.3"
-  },
-  "resolutions": {
-    "debug": "^4.4.0",
-    "path-to-regexp": "0.1.13",
-    "body-parser": "1.20.6",
-    "qs": "6.15.3",
-    "follow-redirects": "1.16.0",
-    "lodash": "4.18.0",
-    "socket.io-parser": "4.2.6",
-    "ws": "8.20.1"
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.75.0"
   }
 }
