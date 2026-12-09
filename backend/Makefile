@@ -16,7 +16,7 @@ install: build
 	cp hcw-athome.service $(DESTDIR)/lib/systemd/system/
 	install -d -m0755 $(DESTDIR)/etc/hcw-athome/
 	cp .env.dist $(DESTDIR)/etc/hcw-athome/hcw-athome.conf
-	cp saml.key nginx/nginx-common nginx/nginx-proxy $(DESTDIR)/etc/hcw-athome/
+	cp nginx/nginx-common nginx/nginx-proxy $(DESTDIR)/etc/hcw-athome/
 	install -d -m0755 $(DESTDIR)/usr/share/doc/hcw-athome-backend/nginx-samples/
 	cp -a nginx/hcw-athome-doctor.conf nginx/hcw-athome-patient.conf nginx/hcw-athome-scheduler.conf $(DESTDIR)/usr/share/doc/hcw-athome-backend/nginx-samples/
 	install -d -m0755 $(DESTDIR)/usr/bin/

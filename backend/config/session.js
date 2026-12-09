@@ -33,7 +33,9 @@ module.exports.session = {
    * of your users, forcing them to log in again.                             *
    *                                                                          *
    ***************************************************************************/
-  secret: '819f0bd67d1e61bd2acfbd067e8975e3',
+  // Set SESSION_SECRET (or APP_SECRET) in production: the fallback value is
+  // public, being in the source code.
+  secret: process.env.SESSION_SECRET || process.env.APP_SECRET || '819f0bd67d1e61bd2acfbd067e8975e3',
 
   adapter: '@sailshq/connect-redis',
 
