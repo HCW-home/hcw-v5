@@ -9,6 +9,7 @@ import { TranslateService } from '@ngx-translate/core';
   selector: 'app-cgu',
   templateUrl: './cgu.component.html',
   styleUrls: ['./cgu.component.scss'],
+  standalone: false
 })
 export class CguComponent {
   currentUser: User;

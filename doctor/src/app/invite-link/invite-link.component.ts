@@ -11,6 +11,7 @@ export interface DialogData {
   selector: 'app-invite-link',
   templateUrl: './invite-link.component.html',
   styleUrls: ['./invite-link.component.scss'],
+  standalone: false
 })
 export class InviteLinkComponent {
   constructor(

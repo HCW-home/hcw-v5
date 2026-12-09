@@ -8,7 +8,8 @@ import { map, startWith } from 'rxjs/operators';
 @Component({
   selector: 'app-reschedule-dialog',
   templateUrl: './reschedule-dialog.component.html',
-  styleUrls: ['./reschedule-dialog.component.scss']
+  styleUrls: ['./reschedule-dialog.component.scss'],
+  standalone: false
 })
 export class RescheduleDialogComponent implements OnInit {
   rescheduleForm: FormGroup;

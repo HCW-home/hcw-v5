@@ -25,6 +25,7 @@ import { TranslateService } from '@ngx-translate/core';
   selector: 'app-video-room',
   templateUrl: './video-room.component.html',
   styleUrls: ['./video-room.component.scss'],
+  standalone: false
 })
 export class VideoRoomComponent implements OnInit, OnDestroy {
   remoteUsers = [];

@@ -35,6 +35,7 @@ import { ImageViewerDialogComponent } from '../image-viewer-dialog/image-viewer-
   selector: 'app-chat',
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.scss'],
+  standalone: false
 })
 export class ChatComponent implements OnInit, OnDestroy {
   @Input() consultation;

@@ -5,7 +5,8 @@ import {Component, Input, OnInit, OnDestroy, OnChanges, ViewChild, ElementRef, A
 @Component({
   selector: "app-peer-audio",
   templateUrl: "./peer-audio.component.html",
-  styleUrls: ["./peer-audio.component.scss"]
+  styleUrls: ["./peer-audio.component.scss"],
+  standalone: false
 })
 export class PeerAudioComponent implements OnInit, OnDestroy, OnChanges, AfterViewInit {
 

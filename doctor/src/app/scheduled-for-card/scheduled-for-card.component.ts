@@ -4,6 +4,7 @@ import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
   selector: 'app-scheduled-for-card',
   templateUrl: './scheduled-for-card.component.html',
   styleUrls: ['./scheduled-for-card.component.scss'],
+  standalone: false
 })
 export class ScheduledForCardComponent implements OnInit {
   @Input() scheduledTime: string;

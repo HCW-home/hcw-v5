@@ -12,6 +12,7 @@ interface DialogData {
   selector: 'app-start-tour',
   templateUrl: './start-tour.component.html',
   styleUrls: ['./start-tour.component.scss'],
+  standalone: false
 })
 export class StartTourComponent {
   constructor(

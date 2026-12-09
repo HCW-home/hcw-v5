@@ -14,6 +14,7 @@ export interface ImageViewerDialogData {
   selector: 'app-image-viewer-dialog',
   templateUrl: './image-viewer-dialog.component.html',
   styleUrls: ['./image-viewer-dialog.component.scss'],
+  standalone: false
 })
 export class ImageViewerDialogComponent {
   safeUrl: SafeResourceUrl;

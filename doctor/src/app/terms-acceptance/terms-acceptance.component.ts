@@ -15,6 +15,7 @@ import {TranslateService} from "@ngx-translate/core";
   selector: 'app-terms-acceptance',
   templateUrl: './terms-acceptance.component.html',
   styleUrls: ['./terms-acceptance.component.scss'],
+  standalone: false
 })
 export class TermsAcceptanceComponent {
   currentUser: User;

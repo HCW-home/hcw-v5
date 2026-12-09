@@ -6,9 +6,10 @@ import {Router} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 
 @Component({
-    selector: "app-dashboard",
-    templateUrl: "./dashboard.component.html",
-    styleUrls: ["./dashboard.component.scss"]
+  selector: "app-dashboard",
+  templateUrl: "./dashboard.component.html",
+  styleUrls: ["./dashboard.component.scss"],
+  standalone: false
 })
 export class DashboardComponent implements OnInit, OnDestroy {
     chatOpen;

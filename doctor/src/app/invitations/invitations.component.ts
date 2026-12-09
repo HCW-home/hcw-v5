@@ -23,6 +23,7 @@ import { TourState } from 'ngx-ui-tour-core';
   selector: 'app-invitations',
   templateUrl: './invitations.component.html',
   styleUrls: ['./invitations.component.scss'],
+  standalone: false
 })
 export class InvitationsComponent implements OnInit, OnDestroy {
   page = 0;
@@ -288,6 +289,7 @@ export class InvitationsComponent implements OnInit, OnDestroy {
 @Component({
   selector: 'app-invitation-already-accepted-dialog',
   templateUrl: 'invitation-already-accepted-dialog.html',
+  standalone: false
 })
 export class InvitationAlreadyAcceptedComponent {
   constructor(public translate: TranslateService) {}

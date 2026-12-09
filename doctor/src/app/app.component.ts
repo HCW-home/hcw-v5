@@ -33,6 +33,7 @@ import { WebviewWarningComponent } from './webview-warning/webview-warning.compo
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  standalone: false
 })
 export class AppComponent implements OnInit, OnDestroy {
   @ViewChild('unreadBadge') unreadBadge: ElementRef;

@@ -84,6 +84,7 @@ export class MyErrorStateMatcher implements ErrorStateMatcher {
   selector: 'app-invite-form',
   templateUrl: './invite-form.component.html',
   styleUrls: ['./invite-form.component.scss'],
+  standalone: false
 })
 export class InviteFormComponent implements OnDestroy, OnInit, OnDestroy {
   isPatientInvite = true;

@@ -3,7 +3,8 @@ import { Component, OnInit } from '@angular/core';
 @Component({
   selector: 'app-dot-spinner',
   templateUrl: './dot-spinner.component.html',
-  styleUrls: ['./dot-spinner.component.scss']
+  styleUrls: ['./dot-spinner.component.scss'],
+  standalone: false
 })
 export class DotSpinnerComponent implements OnInit {
 

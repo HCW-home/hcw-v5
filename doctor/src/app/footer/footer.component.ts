@@ -6,6 +6,7 @@ import { DomSanitizer } from '@angular/platform-browser';
   selector: 'app-footer',
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss'],
+  standalone: false
 })
 export class FooterComponent implements OnInit {
   @Input('markdownUrl') markdownUrl = '';

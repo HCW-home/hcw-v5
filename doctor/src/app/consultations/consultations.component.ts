@@ -34,6 +34,7 @@ import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation
   selector: 'app-consultations',
   templateUrl: './consultations.component.html',
   styleUrls: ['./consultations.component.scss'],
+  standalone: false
 })
 export class ConsultationsComponent implements OnInit, OnDestroy {
   @ViewChild('chatHistory') chatHistory: ElementRef;

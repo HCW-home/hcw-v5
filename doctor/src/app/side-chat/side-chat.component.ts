@@ -4,7 +4,8 @@ import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 @Component({
   selector: 'app-side-chat',
   templateUrl: './side-chat.component.html',
-  styleUrls: ['./side-chat.component.scss']
+  styleUrls: ['./side-chat.component.scss'],
+  standalone: false
 })
 export class SideChatComponent implements OnInit {
 

@@ -2,7 +2,8 @@ import { TranslateService } from "@ngx-translate/core";
 import { Pipe, PipeTransform } from "@angular/core";
 import { DatePipe, } from "@angular/common";
 @Pipe({
-  name: "msgTime"
+  name: "msgTime",
+  standalone: false
 })
 export class MsgTimePipe implements PipeTransform {
 

@@ -17,6 +17,7 @@ import { MatDialog } from '@angular/material/dialog';
   selector: 'app-test-media',
   templateUrl: './test-media.component.html',
   styleUrls: ['./test-media.component.scss'],
+  standalone: false
 })
 export class TestMediaComponent implements OnInit, OnDestroy {
   title: {

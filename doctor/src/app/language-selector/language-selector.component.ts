@@ -31,6 +31,7 @@ import { AuthService } from '../auth/auth.service';
       }
     `,
   ],
+  standalone: false,
 })
 export class LanguageSelectorComponent implements OnInit {
   @Output() selectedLanguageChange = new EventEmitter();

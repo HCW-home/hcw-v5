@@ -8,7 +8,8 @@ export interface NoteDialogData {
 @Component({
   selector: 'app-note-dialog',
   templateUrl: './note-dialog.component.html',
-  styleUrls: ['./note-dialog.component.scss']
+  styleUrls: ['./note-dialog.component.scss'],
+  standalone: false
 })
 export class NoteDialogComponent {
 

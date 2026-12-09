@@ -4,6 +4,7 @@ import { Component, Input } from '@angular/core';
   selector: 'app-badge',
   templateUrl: './badge.component.html',
   styleUrls: ['./badge.component.scss'],
+  standalone: false
 })
 export class BadgeComponent {
   @Input() text: string | number;

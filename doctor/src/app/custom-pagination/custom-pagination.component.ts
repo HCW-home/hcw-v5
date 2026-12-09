@@ -3,7 +3,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 @Component({
   selector: 'app-custom-pagination',
   templateUrl: './custom-pagination.component.html',
-  styleUrls: ['./custom-pagination.component.scss']
+  styleUrls: ['./custom-pagination.component.scss'],
+  standalone: false
 })
 export class CustomPaginationComponent {
   @Input() totalItems = 0;

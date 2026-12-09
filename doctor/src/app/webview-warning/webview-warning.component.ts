@@ -6,7 +6,8 @@ import { TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'app-webview-warning',
   templateUrl: './webview-warning.component.html',
-  styleUrls: ['./webview-warning.component.scss']
+  styleUrls: ['./webview-warning.component.scss'],
+  standalone: false
 })
 export class WebviewWarningComponent {
   currentUrl = window.location.href;

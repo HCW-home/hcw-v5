@@ -3,7 +3,8 @@ import { intervalToDuration, formatDuration } from "date-fns";
 import { enUS, uk, fr, sv, es, kk } from 'date-fns/locale';
 
 @Pipe({
-  name: "duration"
+  name: "duration",
+  standalone: false
 })
 export class DurationPipe implements PipeTransform {
   private localeMap = {

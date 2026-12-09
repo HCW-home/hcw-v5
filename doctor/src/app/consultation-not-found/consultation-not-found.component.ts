@@ -4,7 +4,8 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'app-consultation-not-found',
   templateUrl: './consultation-not-found.component.html',
-  styleUrls: ['./consultation-not-found.component.scss']
+  styleUrls: ['./consultation-not-found.component.scss'],
+  standalone: false
 })
 export class ConsultationNotFoundComponent {
   constructor(private router: Router) {}

@@ -53,6 +53,7 @@ export class MyErrorStateMatcher implements ErrorStateMatcher {
       ]),
     ]),
   ],
+  standalone: false,
 })
 export class ProfileUpdateComponent implements OnDestroy, OnInit {
   currentUser;

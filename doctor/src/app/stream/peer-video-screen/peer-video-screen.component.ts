@@ -14,6 +14,7 @@ import {
   selector: "app-peer-video-screen",
   templateUrl: "./peer-video-screen.component.html",
   styleUrls: ["./peer-video-screen.component.scss"],
+  standalone: false
 })
 export class PeerVideoScreenComponent implements AfterViewInit, OnDestroy, OnChanges {
   @ViewChild("videoElement") elementRef: ElementRef;

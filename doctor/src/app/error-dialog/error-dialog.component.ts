@@ -6,6 +6,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
   selector: 'app-error-dialog',
   templateUrl: './error-dialog.component.html',
   styleUrls: ['./error-dialog.component.scss'],
+  standalone: false
 })
 export class ErrorDialogComponent implements OnInit {
   safeHtml: SafeHtml = '';

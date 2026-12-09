@@ -12,6 +12,7 @@ import { Subscription } from 'rxjs';
   selector: 'app-overlay',
   templateUrl: './overlay.component.html',
   styleUrls: ['./overlay.component.scss'],
+  standalone: false
 })
 export class OverlayComponent implements OnInit, OnDestroy {
   constructor(

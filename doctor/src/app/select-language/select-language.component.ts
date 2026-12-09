@@ -30,7 +30,8 @@ import {supportedLanguages} from "../i18n/i18n.module";
   }
   .language-selector span {
     margin-right: 8px;
-  }`]
+  }`],
+  standalone: false
 })
 export class SelectLanguageComponent {
   opened = false

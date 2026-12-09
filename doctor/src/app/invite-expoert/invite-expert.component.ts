@@ -27,6 +27,7 @@ export interface DialogData {
   selector: 'app-invite-expert',
   templateUrl: './invite-expert.component.html',
   styleUrls: ['./invite-expert.component.scss'],
+  standalone: false
 })
 export class InviteExpertComponent implements OnInit {
   matcher = new MyErrorStateMatcher();

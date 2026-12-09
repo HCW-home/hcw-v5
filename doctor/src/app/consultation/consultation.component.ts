@@ -31,6 +31,7 @@ import { ChatComponent } from '../chat/chat.component';
   selector: 'app-consultation',
   templateUrl: './consultation.component.html',
   styleUrls: ['./consultation.component.scss'],
+  standalone: false
 })
 export class ConsultationComponent implements OnInit, OnDestroy {
   @Input() consultation;
