@@ -2,8 +2,8 @@
   "name": "hcw-stream-lib",
   "version": "0.0.30",
   "peerDependencies": {
-    "@angular/common": "^19.0.1",
-    "@angular/core": "^19.0.1"
+    "@angular/common": "^21.0.0",
+    "@angular/core": "^21.0.0"
   },
   "dependencies": {
     "bowser": "^2.11.0",
