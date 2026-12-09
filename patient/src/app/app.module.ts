@@ -9,7 +9,7 @@ import { IonicModule, IonicRouteStrategy } from "@ionic/angular";
 import { AppComponent } from "./app.component";
 import { AppRoutingModule } from "./app-routing.module";
 import { ReactiveFormsModule } from "@angular/forms";
-import { HttpClient, HttpClientModule } from "@angular/common/http";
+import { HttpClient, provideHttpClient, withInterceptorsFromDi } from "@angular/common/http";
 import { AngularDraggableModule } from "angular2-draggable";
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { AndroidPermissions } from "@awesome-cordova-plugins/android-permissions/ngx";
@@ -77,96 +77,80 @@ registerLocaleData(localeFa);
 registerLocaleData(localeTa);
 registerLocaleData(localeTi);
 
-@NgModule({
-  imports: [
-    TranslateModule.forRoot({
-      defaultLanguage: "en",
-      loader: {
-        provide: TranslateLoader,
-        useFactory: HttpLoaderFactory,
-        deps: [HttpClient],
-      },
-    }),
-    BrowserModule,
-    BrowserAnimationsModule,
-    ReactiveFormsModule,
-    IonicModule.forRoot({
-      platform: {
-        /** The default `desktop` function returns false for devices with a touchscreen.
-         * This is not always wanted, so this function tests the User Agent instead.
-         **/
-        desktop: (win) => {
-          const isMobile =
-            /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-              win.navigator.userAgent
-            );
-          return !isMobile;
+@NgModule({ declarations: [
+        AppComponent,
+        RequestConsultationComponent,
+        CloseConsultationComponent,
+        ChooseAttachmentComponent,
+    ],
+    bootstrap: [AppComponent], imports: [TranslateModule.forRoot({
+            defaultLanguage: "en",
+            loader: {
+                provide: TranslateLoader,
+                useFactory: HttpLoaderFactory,
+                deps: [HttpClient],
+            },
+        }),
+        BrowserModule,
+        BrowserAnimationsModule,
+        ReactiveFormsModule,
+        IonicModule.forRoot({
+            platform: {
+                /** The default `desktop` function returns false for devices with a touchscreen.
+                 * This is not always wanted, so this function tests the User Agent instead.
+                 **/
+                desktop: (win) => {
+                    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(win.navigator.userAgent);
+                    return !isMobile;
+                },
+            },
+        }),
+        AppRoutingModule,
+        VideoRoomPageModule,
+        AngularDraggableModule,
+        FormsModule,
+        HugAngularLibModule,
+        SharedModule,
+        CountrySelectPageModule], providers: [
+        { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+        AndroidPermissions,
+        File,
+        Camera,
+        Media,
+        NativeAudio,
+        LocalNotifications,
+        Network,
+        { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
+        { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
+        {
+            provide: LOCALE_ID,
+            deps: [TranslateService],
+            useFactory: LocaleIdFactory,
         },
-      },
-    }),
-    AppRoutingModule,
-    HttpClientModule,
-    VideoRoomPageModule,
-    AngularDraggableModule,
-    FormsModule,
-    HugAngularLibModule,
-    SharedModule,
-    CountrySelectPageModule,
-  ],
-  providers: [
-    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
-    AndroidPermissions,
-    File,
-    Camera,
-    Media,
-    NativeAudio,
-    LocalNotifications,
-    Network,
-    { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
-    { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
-    {
-      provide: LOCALE_ID,
-      deps: [TranslateService],
-      useFactory: LocaleIdFactory,
-    },
-    ConfigService,
-    {
-      provide: APP_INITIALIZER,
-      useFactory:
-        (configService: ConfigService, translateService: TranslateService) =>
-        () =>
-          configService
-            .getConfig()
-            .toPromise()
-            .then((appConfig) => {
-              const dynamicLanguages = appConfig?.patientLanguages?.length
-                ? appConfig.patientLanguages
-                : DEFAULT_LANGUAGES;
-
-              translateService.addLangs(dynamicLanguages);
-
-              const savedLang = safeGetItem("hhp-lang");
-              const browserLang = translateService.getBrowserLang();
-              const defaultLang =
-                savedLang && dynamicLanguages.includes(savedLang)
-                  ? savedLang
-                  : dynamicLanguages.includes(browserLang)
-                  ? browserLang
-                  : dynamicLanguages[0];
-
-              translateService.setDefaultLang('en');
-              translateService.use(defaultLang);
+        ConfigService,
+        {
+            provide: APP_INITIALIZER,
+            useFactory: (configService: ConfigService, translateService: TranslateService) => () => configService
+                .getConfig()
+                .toPromise()
+                .then((appConfig) => {
+                const dynamicLanguages = appConfig?.patientLanguages?.length
+                    ? appConfig.patientLanguages
+                    : DEFAULT_LANGUAGES;
+                translateService.addLangs(dynamicLanguages);
+                const savedLang = safeGetItem("hhp-lang");
+                const browserLang = translateService.getBrowserLang();
+                const defaultLang = savedLang && dynamicLanguages.includes(savedLang)
+                    ? savedLang
+                    : dynamicLanguages.includes(browserLang)
+                        ? browserLang
+                        : dynamicLanguages[0];
+                translateService.setDefaultLang('en');
+                translateService.use(defaultLang);
             }),
-      deps: [ConfigService, TranslateService],
-      multi: true,
-    },
-  ],
-  declarations: [
-    AppComponent,
-    RequestConsultationComponent,
-    CloseConsultationComponent,
-    ChooseAttachmentComponent,
-  ],
-  bootstrap: [AppComponent],
-})
+            deps: [ConfigService, TranslateService],
+            multi: true,
+        },
+        provideHttpClient(withInterceptorsFromDi()),
+    ] })
 export class AppModule {}
