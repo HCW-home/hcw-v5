@@ -65,7 +65,7 @@
   "author": "iabsis",
   "license": "GPLv3",
   "engines": {
-    "node": ">=10.24.1"
+    "node": ">=22.12.0"
   },
   "resolutions": {
     "getobject": ">=1.0.0",

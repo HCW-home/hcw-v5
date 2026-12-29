@@ -1,4 +1,4 @@
-hcw-athome (0.6.0) focal; urgency=medium
+hcw-athome (0.6.0) bookworm; urgency=medium
 
   * Convert build to a monorepo: single source package producing the four
     binary packages hcw-athome-backend, hcw-athome-admin,

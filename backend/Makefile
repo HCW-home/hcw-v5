@@ -41,7 +41,7 @@ clean:
 
 create-debian-release:
 	@ gbp dch  --ignore-branch
-	@ sed -i 's/UNRELEASED/focal/' debian/changelog
+	@ sed -i 's/UNRELEASED/bookworm/' debian/changelog
 	@ head -n 1 debian/changelog| cut -d' ' -f2 | sed 's/[\(\)]*//g' > .version
 	@ V=$$(cat .version) ; echo "Release: $$V"
 

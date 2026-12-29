@@ -4,8 +4,8 @@ flows:
 - publish-github
 - sonar
 options:
- distrib: "ubuntu"
- codename: "focal"
+ distrib: "debian"
+ codename: "bookworm"
  external_git_url: "git@github.com:HCW-home/hcw-v5.git"
 modes:
 - ON_TAG
