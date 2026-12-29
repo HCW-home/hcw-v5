@@ -42,7 +42,10 @@
 
     passportInit: require('passport').initialize(),
     passportSession: require('passport').session(),
-    paginate: require('../api/middlewares/count'),
+    // Only the doctor's invitation list reads X-Total-Count. Counting other
+    // actions, such as custom finds that ignore the query string, would count
+    // with a `where` no policy has restricted.
+    paginate: require('../api/middlewares/count').generate({ actions: ['publicinvite/find'] }),
     handleDeserializeUserError: function(err, req, res, next) {
       if (err && err.message === 'Failed to deserialize user out of session') {
         req.logout(function (logoutErr) {

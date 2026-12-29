@@ -83,7 +83,16 @@ const generate = (options = {}) => {
       const action = req.options
         ? req.options.blueprintAction || req.options.action
         : null;
-      if (req[`__${package.name}__`] || !req.options || !testAction(action)) {
+      // A blueprint has both: blueprintAction `find` and action `publicinvite/find`
+      if (req[`__${package.name}__`] || !req.options
+        || !(testAction(action) || testAction(req.options.action))) {
+        return oldSendOrNext.apply(res, arguments);
+      }
+      // This middleware runs before the policies: a refused request (401, 403...)
+      // must not get a count, or the `where` of the query string becomes an oracle
+      // on any field of any model. Only a successful, authenticated response has
+      // gone through the policies, which rewrite the `where` with their filters.
+      if (!req.user || res.statusCode < 200 || res.statusCode >= 300) {
         return oldSendOrNext.apply(res, arguments);
       }
       req[`__${package.name}__`] = true;
