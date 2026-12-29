@@ -1,4 +1,4 @@
-FROM node:26.15.0 AS builder
+FROM docker.io/library/node:26.15.0 AS builder
 
 ENV VERSION=0.5.38
 
@@ -17,7 +17,7 @@ COPY public ./public
 COPY views ./views
 COPY cli ./cli
 
-FROM node:26.15.0
+FROM docker.io/library/node:26.15.0
 
 WORKDIR /usr/src/app
 COPY --from=builder /usr/src/app/ /usr/src/app/

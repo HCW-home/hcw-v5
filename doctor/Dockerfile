@@ -1,4 +1,4 @@
-FROM node:26.15.0 AS builder
+FROM docker.io/library/node:26.15.0 AS builder
 ENV VERSION=5.3.29
 WORKDIR /usr/src/app
 COPY package*.json yarn.lock ./

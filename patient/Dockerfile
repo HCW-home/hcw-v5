@@ -1,8 +1,8 @@
-FROM node:26.15.0 AS builder
+FROM docker.io/library/node:26.15.0 AS builder
 ENV VERSION=0.5.23
 WORKDIR /usr/src/app
 COPY package*.json yarn.lock ./
-RUN yarn
+RUN npx yarn
 COPY . .
 RUN npx ionic cap build browser --prod --no-open
 

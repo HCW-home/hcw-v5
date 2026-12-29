@@ -1,0 +1,218 @@
+name: release
+
+# A tag (5.5.9) builds the container images and the Debian packages, then
+# publishes:
+#   docker.io/iabsis/hcw-{backend,admin,doctor,patient}:<tag>  (Docker Hub)
+#   the Debian repository of this repository's owner, suite bookworm
+#   the tag, and master when it only moves forward, to GitHub: last, once
+#   everything has been built and published
+# The tag is the version: it is written over the one of debian/changelog and
+# of the .version files, which need no change for a release.
+# Run by hand (workflow_dispatch), it is a rehearsal: everything is built and
+# the accesses to Docker Hub and GitHub are tried, nothing is published.
+#
+# Secrets:
+#   DOCKERHUB_USER, DOCKERHUB_TOKEN   access token, Read & Write
+#   PACKAGES_USER, PACKAGES_TOKEN     Forgejo token, scope write:package
+#   MIRROR_SSH_KEY                    private half of a deploy key of the GitHub
+#                                     repository, with write access
+# (the two users may be variables instead)
+on:
+  push:
+    tags: ['[0-9]*']
+  workflow_dispatch:
+
+# bash (-eo pipefail): in a container job, run blocks would otherwise get sh.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # One job per image: vfs copies whole images, and the runner's disk is
+  # given back between two jobs.
+  image:
+    name: image ${{ matrix.component }}
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [backend, admin, doctor, patient]
+    runs-on: docker
+    timeout-minutes: 120
+    container: docker.io/library/debian:trixie
+    env:
+      # The job's container is unprivileged. What podman needs in it: the vfs
+      # store (no /dev/fuse for overlay), chroot isolation, the host network,
+      # and one layer per stage, as vfs copies the whole image for each layer.
+      PODMAN: podman --root /tmp/vfs --runroot /tmp/vfs-run --storage-driver vfs
+      BUILD: build --layers=false --isolation chroot --network host
+      COMPONENT: ${{ matrix.component }}
+    steps:
+      # node is for the checkout, which the image does not provide.
+      - name: Install the tools
+        run: |
+          apt-get update -q
+          apt-get install -y --no-install-recommends \
+            ca-certificates git nodejs podman buildah uidmap netavark
+          # Without a range of ids for root, podman's user namespace holds a
+          # single one, and unpacking any image fails (lchown: invalid argument).
+          echo 'root:1:65535' > /etc/subuid
+          echo 'root:1:65535' > /etc/subgid
+          nproc
+          free -h || grep MemTotal /proc/meminfo
+          df -h /tmp
+
+      - uses: actions/checkout@v7
+
+      - name: The tag is the version
+        if: github.event_name == 'push'
+        run: echo "$GITHUB_REF_NAME" > "$COMPONENT/.version"
+
+      # COPY keeps these modes, and the images run unprivileged.
+      - name: Build
+        run: |
+          chmod -R a+rX "$COMPONENT"
+          $PODMAN $BUILD \
+            --label "org.opencontainers.image.source=https://github.com/HCW-home/hcw-v5" \
+            -t localhost/built:latest "$COMPONENT"
+
+      # As the user the image runs as.
+      - name: Check
+        run: |
+          mkdir /tmp/check
+          case $COMPONENT in
+            backend) check="node -e \"require('sails')\"" ;;
+            *)       check='test -r /usr/share/nginx/html/index.html' ;;
+          esac
+          printf '%s\n' 'FROM localhost/built:latest' "RUN $check" > /tmp/check/Dockerfile
+          $PODMAN $BUILD --pull=never /tmp/check
+
+      - name: Publish to Docker Hub
+        env:
+          DOCKERHUB_USER: ${{ vars.DOCKERHUB_USER || secrets.DOCKERHUB_USER }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          printf '%s' "$DOCKERHUB_TOKEN" \
+            | $PODMAN login -u "$DOCKERHUB_USER" --password-stdin docker.io
+          if [ "$GITHUB_EVENT_NAME" != push ]; then
+            echo "::notice::Rehearsal: hcw-$COMPONENT built, not published"
+            exit 0
+          fi
+          target=docker.io/iabsis/hcw-$COMPONENT:$GITHUB_REF_NAME
+          $PODMAN push localhost/built:latest "$target"
+          echo "::notice::Published $target"
+
+      - name: Disk and image size
+        if: always()
+        run: |
+          df -h /tmp
+          $PODMAN images
+
+  deb:
+    name: debian packages
+    runs-on: docker
+    timeout-minutes: 120
+    # bookworm's own Node.js is too old for the JavaScript actions.
+    container: docker.io/library/node:26.15.0-bookworm
+    env:
+      SUITE: bookworm
+      LANG: C.UTF-8
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: The tag is the version
+        if: github.event_name == 'push'
+        run: |
+          sed -i "1s/(.*)/($GITHUB_REF_NAME)/" debian/changelog
+          version=$(dpkg-parsechangelog -S Version)
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, but the package would be $version"
+            exit 1
+          fi
+
+      # The hook adds the NodeSource repository: debian/control wants its nodejs.
+      - name: Install the build dependencies
+        run: |
+          debian/hooks/D01installnode
+          apt-get build-dep -y ./
+
+      # -j1: in parallel, the three Angular builds exhaust the memory.
+      - name: Build
+        run: |
+          dpkg-buildpackage -b -us -uc -j1
+          mkdir /tmp/debs
+          mv ../*.deb /tmp/debs/
+          ls -lh /tmp/debs
+
+      - name: Publish
+        if: github.event_name == 'push'
+        env:
+          PACKAGES_USER: ${{ vars.PACKAGES_USER || secrets.PACKAGES_USER }}
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+        run: |
+          url=$GITHUB_SERVER_URL/api/packages/${GITHUB_REPOSITORY%%/*}/debian/pool/$SUITE/main/upload
+          failed=0
+          for deb in /tmp/debs/*.deb; do
+            name=${deb##*/}
+            code=$(curl -sS --connect-timeout 30 --speed-limit 1024 --speed-time 120 \
+                        --user "$PACKAGES_USER:$PACKAGES_TOKEN" -o /tmp/answer \
+                        -w '%{http_code}' --upload-file "$deb" "$url") || code="curl error"
+            case $code in
+              201) echo "$name: published to $SUITE" ;;
+              409) echo "$name: already in $SUITE, kept" ;;
+              *)   echo "::error::$name: refused ($code) $(head -c 500 /tmp/answer 2>/dev/null)"
+                   failed=1 ;;
+            esac
+          done
+          exit $failed
+
+  github:
+    name: publish to GitHub
+    needs: [image, deb]
+    runs-on: docker
+    timeout-minutes: 30
+    container: docker.io/library/debian:trixie
+    steps:
+      - name: Install the tools
+        run: |
+          apt-get update -q
+          apt-get install -y --no-install-recommends \
+            ca-certificates git nodejs openssh-client
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Push
+        env:
+          MIRROR_SSH_KEY: ${{ secrets.MIRROR_SSH_KEY }}
+        run: |
+          git config --global --add safe.directory "$PWD"
+          umask 077
+          mkdir -p /tmp/ssh
+          printf '%s\n' "$MIRROR_SSH_KEY" > /tmp/ssh/key
+          # GitHub's published host key (https://api.github.com/meta).
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' \
+            > /tmp/ssh/known_hosts
+          export GIT_SSH_COMMAND='ssh -i /tmp/ssh/key -o IdentitiesOnly=yes -o UserKnownHostsFile=/tmp/ssh/known_hosts -o StrictHostKeyChecking=yes'
+          git remote add github git@github.com:HCW-home/hcw-v5.git
+          git fetch --no-tags github master
+
+          dry=--dry-run
+          refs=()
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            dry=
+            refs+=("HEAD:refs/tags/$GITHUB_REF_NAME")
+          fi
+          # A tag set on an older commit must not take master back.
+          if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            refs+=("HEAD:refs/heads/master")
+          else
+            echo "::warning::GitHub's master is not an ancestor of this commit: left as it is"
+          fi
+          if [ ${#refs[@]} -gt 0 ]; then
+            git push $dry github "${refs[@]}"
+          fi
+
+      - name: Remove the key
+        if: always()
+        run: rm -rf /tmp/ssh

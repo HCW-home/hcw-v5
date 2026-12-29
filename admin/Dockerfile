@@ -2,7 +2,7 @@ FROM mirror.gcr.io/library/node:26.15.0 AS builder
 ENV VERSION=0.5.14
 WORKDIR /usr/src/app
 COPY package*.json yarn.lock ./
-RUN yarn
+RUN npx yarn
 COPY . .
 RUN npx ng build --configuration=production --build-optimizer --aot --output-hashing=all --vendor-chunk
 
