@@ -27,7 +27,7 @@ module.exports.sockets = {
             return proceed(false);
           }
           // Intermediate 2FA tokens only allow finishing the login
-          if (decoded.singleFactor) {
+          if (decoded.singleFactor || !decoded.id) {
             sails.config.customLogger.log('warn', 'Socket connection refused: single-factor token', null, 'server-action', decoded.id);
             return proceed(false);
           }

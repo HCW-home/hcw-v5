@@ -10,6 +10,26 @@ const { escapeHtml, sanitizeMetadata } = require('../utils/helpers');
 
 const db = Consultation.getDatastore().manager;
 
+/**
+ * Remove from overview items the tokens that log in as another participant.
+ * The aggregations read raw documents, so customToJSON does not apply to them.
+ * Doctors and admins keep the expert link, which they share from the chat.
+ */
+function removeAccessTokens(items, user) {
+  const isCaregiver = user.role === 'doctor' || user.role === 'admin';
+  for (const { consultation, guestInvite } of items) {
+    delete consultation.invitationToken;
+    delete consultation.expertToken;
+    if (!isCaregiver) {
+      delete consultation.expertInvitationURL;
+    }
+    if (guestInvite) {
+      delete guestInvite.inviteToken;
+      delete guestInvite.expertToken;
+    }
+  }
+}
+
 module.exports = {
 
   async consultationOverview(req, res) {
@@ -229,6 +249,9 @@ module.exports = {
                     $in: ['$_id', { $ifNull: ['$$expertIds', []] }]
                   }
                 }
+              },
+              {
+                $project: { password: 0, smsVerificationCode: 0, resetPasswordToken: 0 }
               }
             ],
             as: 'experts',
@@ -338,6 +361,8 @@ module.exports = {
           sails.config.customLogger.log('info', `Self-call scenario detected for consultation ${item.consultation?.id}`, null, 'message', req.user?.id);
         }
       }
+
+      removeAccessTokens(data, req.user);
 
       if (req.user?.role === sails.config.globals.ROLE_PATIENT) {
         for (const item of data) {
@@ -553,6 +578,9 @@ module.exports = {
                     $in: ['$_id', { $ifNull: ['$$expertIds', []] }]
                   }
                 }
+              },
+              {
+                $project: { password: 0, smsVerificationCode: 0, resetPasswordToken: 0 }
               }
             ],
             as: 'experts',
@@ -662,6 +690,8 @@ module.exports = {
           sails.config.customLogger.log('info', `Self-call scenario detected for consultation ${item.consultation?.id}`, null, 'message', req.user?.id);
         }
       }
+
+      removeAccessTokens(data, req.user);
 
       if (req.user?.role === sails.config.globals.ROLE_PATIENT) {
         for (const item of data) {
@@ -778,7 +808,7 @@ module.exports = {
         }
 
         if (!subInvite) {
-          sails.config.customLogger.log('warn', `Sub-invite not found for ${user.role} token ${req.body.invitationToken}`, null, 'message', user.id);
+          sails.config.customLogger.log('warn', `Sub-invite not found for ${user.role}`, null, 'message', user.id);
           return res.status(400).send();
         }
 
@@ -878,7 +908,7 @@ module.exports = {
         }
 
         if (existingConsultation) {
-          sails.config.customLogger.log('verbose', `Existing consultation found with invitationToken ${req.body.invitationToken} consultationId ${existingConsultation.id}`, null, 'message', user.id);
+          sails.config.customLogger.log('verbose', `Existing consultation found consultationId ${existingConsultation.id}`, null, 'message', user.id);
 
           if (req.body.owner && !existingConsultation.owner) {
             sails.config.customLogger.log('info', `Patient joining consultation created by guest/translator - setting owner to ${req.body.owner}`, null, 'server-action', user.id);
@@ -896,7 +926,7 @@ module.exports = {
           Consultation.update({ invitationToken: invite.inviteToken }, {})
             .fetch()
             .then((consultation) => {
-              sails.config.customLogger.log('info', `Returning consultation update for expert invite ${invite.inviteToken} consultation ${consultation?.[0]?.id}`, null, 'server-action', user?.id);
+              sails.config.customLogger.log('info', `Returning consultation update for expert invite ${invite.id} consultation ${consultation?.[0]?.id}`, null, 'server-action', user?.id);
               res.json(consultation[0]);
             });
           return;
@@ -1072,8 +1102,8 @@ module.exports = {
         sails.sockets.broadcast(participantId, 'ownershipTransferred', {
           data: {
             consultation: decryptedConsultation,
-            previousOwner: previousOwner,
-            newOwner: newOwner
+            previousOwner: previousOwner ? _.pick(previousOwner, ['id', 'firstName', 'lastName']) : null,
+            newOwner: _.pick(newOwner, ['id', 'firstName', 'lastName', 'phoneNumber'])
           }
         });
       });
@@ -1236,7 +1266,7 @@ module.exports = {
       const invite = await PublicInvite.findOne({ inviteToken: consultation.invitationToken }).populate('doctor');
 
       if (!invite) {
-        sails.config.customLogger.log('error', `rescheduleConsultation: Invite not found for active consultation ${consultationId} with token ${consultation.invitationToken}`, null, 'message', user?.id);
+        sails.config.customLogger.log('error', `rescheduleConsultation: Invite not found for active consultation ${consultationId}`, null, 'message', user?.id);
         return res.status(500).json({ error: 'Invite not found for active consultation - this should not happen' });
       }
 
@@ -1598,7 +1628,11 @@ module.exports = {
   async rejectCall(req, res) {
     try {
       const consultation = await Consultation.findOne({ _id: req.params.consultation });
-      const message = await Message.findOne({ id: req.params.message }).populate('currentParticipants');
+      // The policy checked access to this consultation only: the call must belong to it
+      const message = await Message.findOne({ id: req.params.message, consultation: req.params.consultation }).populate('currentParticipants');
+      if (!message) {
+        return res.notFound({ message: 'Call not found' });
+      }
       if (message.isConferenceCall || consultation.experts?.length) {
         if (!message.currentParticipants.length || message.status === 'ended') {
           sails.config.customLogger.log('info', `No active conference participants or call already ended messageId ${message.id}`, null, 'message', req.user?.id);
@@ -1648,9 +1682,13 @@ module.exports = {
   async acceptCall(req, res) {
     try {
       const consultation = await Consultation.findOne({ _id: req.params.consultation });
-      const message = await Message.findOne({ id: req.params.message })
+      // The policy checked access to this consultation only: the call must belong to it
+      const message = await Message.findOne({ id: req.params.message, consultation: req.params.consultation })
         .populate('currentParticipants')
         .populate('participants');
+      if (!message) {
+        return res.notFound({ message: 'Call not found' });
+      }
       if (!message.participants.find(p => p.id === req.user.id)) {
         await Message.addToCollection(req.params.message, 'participants', req.user.id);
       }
@@ -1977,7 +2015,7 @@ module.exports = {
     try {
       const token = await Token.findOne({ token: tokenString });
       if (!token) {
-        sails.config.customLogger.log('warn', `Token not found or expired ${tokenString}`, null, 'message', req.user?.id);
+        sails.config.customLogger.log('warn', 'Token not found or expired', null, 'message', req.user?.id);
         return res.status(400).json({ message: 'tokenExpired' });
       }
       const consultationId = token.value;

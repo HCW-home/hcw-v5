@@ -355,7 +355,6 @@ export class LoginPage implements OnInit {
 
   translatorSubmit(translator) {
     this.loading = true;
-    console.log("On translator submit", translator, this.inviteToken, this);
     this.translator = translator;
 
     this.subscriptions.push(
@@ -502,7 +501,6 @@ export class LoginPage implements OnInit {
 
   closeLandingScreen() {
     console.log("closeLandingScreen");
-    console.log(this.inviteToken);
     // this.mobileLandScreen = false;
     if (this.inviteToken && this.inviteToken.length) {
       this.onSubmit();

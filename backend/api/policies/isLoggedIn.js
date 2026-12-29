@@ -19,7 +19,8 @@ module.exports = function(req, res, proceed) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    if (decoded.singleFactor) {
+    // Other tokens signed with the same secret, such as password reset ones, carry no id
+    if (decoded.singleFactor || !decoded.id) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 

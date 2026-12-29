@@ -489,7 +489,7 @@ module.exports = {
           sails.config.customLogger.log('error', `JWT verification error in getCurrentUser: ${err?.message || err}`, null, 'server-action', req.user?.id);
           return res.status(401).json({ error: 'Unauthorized' });
         }
-        if (decoded.singleFactor) {
+        if (decoded.singleFactor || !decoded.id) {
           sails.config.customLogger.log('warn', 'Token indicates single factor, unauthorized.', null, 'message', req.user?.id);
           return res.status(401).json({ error: 'Unauthorized' });
         }

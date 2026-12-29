@@ -46,7 +46,6 @@ passport.use(
   "invite",
   new CustomStrategy(async (req, callback) => {
     const token = validator.escape(req.body.inviteToken);
-    sails.config.customLogger.log('info', `Processing invite for token with MongoID: ${token}`, null, 'message');
     let invite = await PublicInvite.findOne({
       or: [
         { inviteToken: token },
@@ -55,7 +54,7 @@ passport.use(
     });
 
     if (!invite) {
-      sails.config.customLogger.log('info', `Invite not found for token: ${token}`, null, 'message');
+      sails.config.customLogger.log('info', 'Invite not found for the token provided', null, 'message');
       return callback({ invite: "not-found" }, null);
     }
 

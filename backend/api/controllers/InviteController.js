@@ -1024,7 +1024,6 @@ module.exports = {
   async findByToken(req, res) {
     try {
       const token = req.params.invitationToken;
-      sails.config.customLogger.log('info', `findByToken called ${token}`, null, 'message', req.user?.id);
 
       const publicinvite = await PublicInvite.findOne({
         or: [
@@ -1036,7 +1035,7 @@ module.exports = {
         .populate('doctor');
 
       if (!publicinvite) {
-        sails.config.customLogger.log('warn', `Public invite not found token ${token}`, null, 'message', req.user?.id);
+        sails.config.customLogger.log('warn', 'Public invite not found in findByToken', null, 'message', req.user?.id);
         return res.notFound();
       }
 
@@ -1083,14 +1082,13 @@ module.exports = {
         });
       }
 
-      sails.config.customLogger.log('info', `Checking invite status ${invitationToken}`, null, 'message', req.user?.id);
 
       const publicInvite = await PublicInvite.findOne({
         or: [{ inviteToken: invitationToken }],
       });
 
       if (!publicInvite) {
-        sails.config.customLogger.log('warn', `Invite not found ${invitationToken}`, null, 'message', req.user?.id);
+        sails.config.customLogger.log('warn', 'Invite not found in checkInviteStatus', null, 'message', req.user?.id);
         return res.json({
           success: false,
           message: 'Invite not found',

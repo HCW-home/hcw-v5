@@ -194,7 +194,7 @@ module.exports = {
         !consultation.flagPatientOnline &&
         !consultation.flagPatientNotified
       ) {
-        sails.config.customLogger.log('info', `Updating public invite status to SENT inviteToken ${consultation.invitationToken}`, null, 'server-action');
+        sails.config.customLogger.log('info', `Updating public invite status to SENT consultationId ${consultation.id}`, null, 'server-action');
 
         if (publicInvite) {
           await PublicInvite.updateOne({

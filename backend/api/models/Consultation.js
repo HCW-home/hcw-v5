@@ -34,6 +34,10 @@ const columns = [
   { colName: 'First call at', key: 'firstCallAt' },
 ];
 
+// Whoever holds one of these can log in as the patient or as an expert, so they
+// are never serialized. Doctors get expertInvitationURL where they need it.
+const secretFields = ['invitationToken', 'expertToken', 'expertInvitationURL'];
+
 module.exports = {
   attributes: {
     firstName: {
@@ -211,6 +215,7 @@ module.exports = {
     } else {
       obj = { ...this };
     }
+    secretFields.forEach(field => delete obj[field]);
     if (obj.isEncrypted) {
       const sensitiveFields = ['firstName', 'lastName', 'birthDate', 'note', 'patientComment', 'doctorComment'];
       if (sails.config.globals.ENCRYPTION_KEY) {
@@ -243,11 +248,14 @@ module.exports = {
   },
 
   decryptForBroadcast(consultation) {
-    if (!consultation || !consultation.isEncrypted) {
+    if (!consultation) {
       return consultation;
     }
+    const decrypted = _.omit(consultation, secretFields);
+    if (!consultation.isEncrypted) {
+      return decrypted;
+    }
     const sensitiveFields = ['firstName', 'lastName', 'birthDate', 'note', 'patientComment', 'doctorComment'];
-    const decrypted = { ...consultation };
     if (sails.config.globals.ENCRYPTION_KEY) {
       const encryption = sails.helpers.encryption();
       sensitiveFields.forEach(field => {
@@ -369,7 +377,9 @@ module.exports = {
     const queue = await Queue.findOne({ id: consultation.queue });
     let guestInvite = null;
     if (consultation.guestInvite) {
-      guestInvite = await PublicInvite.findOne({ id: consultation.guestInvite });
+      // Only the contact details: the invite token logs in as the guest
+      const invite = PublicInvite.decryptForUse(await PublicInvite.findOne({ id: consultation.guestInvite }));
+      guestInvite = invite ? _.pick(invite, ['id', 'emailAddress', 'phoneNumber']) : null;
     }
 
     if (consultation.experts && consultation.experts.length > 0) {
@@ -408,15 +418,21 @@ module.exports = {
     });
 
     sails.config.customLogger.log('info', `Broadcasting new consultation ${consultation.id}`, null, 'server-action', null);
-    const participants = await Consultation.getConsultationParticipants(consultation);
+    // consultation.experts was replaced by user records above: address them by id
+    const expertIds = (consultation.experts || []).map((expert) => expert.id || expert);
+    const participants = await Consultation.getConsultationParticipants({ ...consultation, experts: expertIds });
     const decryptedConsultation = Consultation.decryptForBroadcast(consultation);
+    const nonCaregivers = [consultation.owner, consultation.translator, consultation.guest, ...expertIds];
     participants.forEach((participant) => {
+      const isCaregiver = participant === consultation.acceptedBy || !nonCaregivers.includes(participant);
       sails.sockets.broadcast(participant, 'newConsultation', {
         event: 'newConsultation',
         data: {
           _id: consultation.id,
           unreadCount: 0,
-          consultation: decryptedConsultation,
+          consultation: isCaregiver
+            ? { ...decryptedConsultation, expertInvitationURL: consultation.expertInvitationURL }
+            : decryptedConsultation,
           nurse,
           translator,
           guest,

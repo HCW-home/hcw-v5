@@ -207,7 +207,7 @@ module.exports = {
       valuesToUpdate.doctorTermsVersion = req.body.doctorTermsVersion;
     }
     const user = await User.updateOne({ id: req.user.id }).set(valuesToUpdate);
-    return res.status(200).json({ ...user });
+    return res.status(200).json(user);
   },
 
   updateStatus: async function(req, res) {
