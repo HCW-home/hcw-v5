@@ -5,7 +5,7 @@ const validator = require('validator');
 const Joi = require('joi');
 const { i18n } = require('../../config/i18n');
 const crypto = require('crypto');
-const { escapeHtml } = require('../utils/helpers');
+const { escapeHtml, isInviteToken } = require('../utils/helpers');
 const loginThrottle = require('../utils/loginThrottle');
 
 const SMS_CODE_LIFESPAN = 5 * 60;
@@ -49,6 +49,11 @@ module.exports = {
 
   async loginInvite(req, res) {
     try {
+      if (!isInviteToken(req.body.inviteToken)) {
+        sails.config.customLogger.log('warn', 'Login invite attempted with a missing or malformed token.', null, 'message', null);
+        return res.status(401).json({ error: 'Invalid invite token' });
+      }
+
       const invite = await PublicInvite.findOne({
         or: [
           { inviteToken: req.body.inviteToken },
@@ -198,13 +203,14 @@ module.exports = {
       return res.status(400).json({ success: false, message: 'Invalid request headers' });
     }
     const locale = headers.locale || i18n.defaultLocale;
+    // Checked before any query: an object would be read as a query operator
+    if (typeof req.body.email !== 'string' || !req.body.email) {
+      return res.status(400).json({ message: sails._t(locale, 'invalid email') });
+    }
     const isLoginLocalAllowed = await canLoginLocal(req);
     if (!isLoginLocalAllowed) {
       sails.config.customLogger.log('warn', 'Password login is disabled.', null, 'message', null);
       return res.status(400).json({ message: sails._t(locale, 'password login is disabled') });
-    }
-    if (typeof req.body.email !== 'string' || !req.body.email) {
-      return res.status(400).json({ message: sails._t(locale, 'invalid email') });
     }
     const throttleKey = `local:${req.body.email}`;
     if (await loginThrottle.isBlocked(throttleKey)) {
@@ -306,6 +312,9 @@ module.exports = {
       });
     }
     const locale = headers.locale || i18n.defaultLocale;
+    if (typeof req.body.user !== 'string' || !req.body.user) {
+      return res.status(400).json({ success: false, message: 'Invalid user' });
+    }
     passport.authenticate('sms', async (err, user, info = {}) => {
       if (err) {
         if (err?.message === 'User is not approved') {
@@ -357,6 +366,9 @@ module.exports = {
       return res.status(400).json({ success: false, message: 'Invalid request headers' });
     }
     const locale = headers.locale || i18n.defaultLocale;
+    if (typeof req.body.user !== 'string' || !req.body.user) {
+      return res.status(400).json({ success: false, message: 'Invalid user' });
+    }
     passport.authenticate('2FA', (err, user, info = {}) => {
       if (err) {
         if (err?.message === 'User is not approved') {

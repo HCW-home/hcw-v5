@@ -39,6 +39,14 @@ function escapeHtml(str) {
   return str.replace(/[&<>"']/g, (char) => escapeMap[char]);
 }
 
+// Invite and expert tokens are 32 random bytes in hex (see PublicInvite).
+// Checking this before a query matters: Waterline reads an object such as
+// { startsWith: 'a' } as an operator, which would let a caller guess a token
+// one character at a time.
+function isInviteToken(value) {
+  return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+}
+
 function sanitizeMetadata(obj, seen = new WeakSet()) {
   if (obj === null || obj === undefined) return obj;
 
@@ -120,6 +128,7 @@ function getDeliveryErrorMessage(error, locale) {
 module.exports = {
   parseTime,
   escapeHtml,
+  isInviteToken,
   sanitizeMetadata,
   recreateTTLIndex,
   cleanPhoneNumberForTwilio,

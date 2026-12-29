@@ -53,7 +53,9 @@ module.exports.blueprints = {
          queryOptions.meta = { enableExperimentalDeepTargets : true };
       }
     }
-    if (!req.param('populate', false) && !queryOptions.alias) {
+    // Messages never populate: their associations are whole user and
+    // consultation records, including the tokens used to join the consultation.
+    if ((!req.param('populate', false) && !queryOptions.alias) || queryOptions.using === 'message') {
       queryOptions.populates = {};
     }
     return queryOptions;

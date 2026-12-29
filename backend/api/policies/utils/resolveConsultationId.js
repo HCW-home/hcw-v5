@@ -32,6 +32,12 @@ module.exports = function resolveConsultationId(req) {
     return { error: 'invalid consultation parameter' };
   }
 
+  // Blueprints let the body override the query string, so a `where` in the body
+  // would replace the one checked below. No client sends one.
+  if (req.body && req.body.where !== undefined) {
+    return { error: 'invalid where parameter' };
+  }
+
   if (req.query && req.query.where !== undefined) {
     let where = req.query.where;
     if (typeof where === 'string') {

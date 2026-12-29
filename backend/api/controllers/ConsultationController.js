@@ -740,6 +740,12 @@ module.exports = {
 
   async create(req, res) {
     try {
+      // escapeHtml returns non-strings unchanged, and an object would be read as a query operator
+      if (req.body.invitationToken && typeof req.body.invitationToken !== 'string') {
+        sails.config.customLogger.log('warn', 'Rejected non-string invitationToken in consultation create', null, 'message', req.user?.id);
+        return res.status(400).json({ message: 'Invalid invitationToken' });
+      }
+
       const consultationJson = {
         firstName: escapeHtml(req.body.firstName),
         lastName: escapeHtml(req.body.lastName),

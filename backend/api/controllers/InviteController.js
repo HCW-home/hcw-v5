@@ -3,7 +3,7 @@ const { ObjectId } = require('mongodb');
 
 const moment = require('moment-timezone');
 const { i18n } = require('../../config/i18n');
-const { escapeHtml, sanitizeMetadata, getDeliveryErrorMessage } = require('../utils/helpers');
+const { escapeHtml, isInviteToken, sanitizeMetadata, getDeliveryErrorMessage } = require('../utils/helpers');
 
 const DEFAULT_REQUIRED_FIELDS = ['firstName', 'lastName', 'gender'];
 
@@ -1054,6 +1054,8 @@ module.exports = {
 
       const expertBody = {};
       if (isExpert) {
+        // The invite token logs in as the patient: an expert must not receive it
+        delete publicinvite.inviteToken;
         expertBody.status = null;
         expertBody.isExpert = true;
         expertBody.expertToken = publicinvite.expertToken;
@@ -1134,26 +1136,24 @@ module.exports = {
     try {
       const { inviteToken } = req.body;
 
-      if (!inviteToken) {
-        sails.config.customLogger.log('warn', `Missing inviteToken in acknowledgeInvite request ${inviteToken}`, null, 'message', req.user?.id);
+      if (!isInviteToken(inviteToken)) {
+        sails.config.customLogger.log('warn', 'Missing or malformed inviteToken in acknowledgeInvite request', null, 'message', req.user?.id);
         return res.status(400).json({
           success: false,
-          error: 'Missing inviteToken',
+          error: 'Invalid inviteToken',
         });
       }
 
-      sails.config.customLogger.log('info', `Acknowledging invite ${inviteToken}`, null, 'message', req.user?.id);
-
       const invite = await PublicInvite.findOne({ inviteToken });
       if (!invite) {
-        sails.config.customLogger.log('warn', `Invite not found in acknowledgeInvite ${inviteToken}`, null, 'message', req.user?.id);
+        sails.config.customLogger.log('warn', 'Invite not found in acknowledgeInvite', null, 'message', req.user?.id);
         return res.status(404).json({
           success: false,
           message: 'Invite not found',
         });
       }
 
-      await PublicInvite.updateOne({ inviteToken }).set({ status: 'ACKNOWLEDGED' });
+      await PublicInvite.updateOne({ id: invite.id }).set({ status: 'ACKNOWLEDGED' });
       sails.config.customLogger.log('info', `Invite status updated to ACKNOWLEDGED ${invite.id}`, null, 'server-action', req.user?.id);
 
       return res.json({
@@ -1167,7 +1167,6 @@ module.exports = {
       return res.status(500).json({
         success: false,
         message: 'An unexpected error occurred',
-        error: error.message,
       });
     }
   },

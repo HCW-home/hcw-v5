@@ -10,6 +10,12 @@
  * `{ error }` with a message for a 400 response.
  */
 module.exports = function (req) {
+  // Blueprints let the body override the query string, so a `where` in the body
+  // would replace the owner filter isInviteOwner puts in the query.
+  if (req.body && req.body.where !== undefined) {
+    return { error: 'invalid where parameter' };
+  }
+
   const candidates = [];
   const sources = [
     req.body ? req.body.invite : undefined,
