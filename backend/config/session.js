@@ -16,12 +16,11 @@ let redisUrl;
 
 let host = REDIS_HOST;
 let port = REDIS_PORT;
-let path = '/hcw';
 
 if (REDIS_PASSWORD) {
-  redisUrl = `redis://:${ REDIS_PASSWORD }@${ host }:${ port }${ path }`;
+  redisUrl = `redis://:${ REDIS_PASSWORD }@${ host }:${ port }`;
 } else {
-  redisUrl = `redis://${ host }:${ port }${ path }`;
+  redisUrl = `redis://${ host }:${ port }`;
 }
 
 module.exports.session = {
