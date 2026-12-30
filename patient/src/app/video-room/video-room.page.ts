@@ -12,7 +12,7 @@ import { Subscription } from "rxjs";
 import { Component, OnInit, OnDestroy, HostListener, EventEmitter, Output, Input, NgZone } from "@angular/core";
 
 import { AlertController, Platform, ToastController } from "@ionic/angular";
-import { NativeAudio } from '@capacitor-community/native-audio'
+import { NativeAudio } from '../native-audio'
 
 
 import {

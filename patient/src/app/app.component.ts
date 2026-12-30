@@ -7,7 +7,7 @@ import { CallService } from "./services/call.service";
 import { SocketEventsService } from "./services/socket-events.service";
 import { ConsultationService } from "./services/consultation.service";
 import { AuthService } from "./auth/auth.service";
-import { NativeAudio } from '@capacitor-community/native-audio'
+import { NativeAudio } from './native-audio'
 import { NavigationEnd, Router } from "@angular/router";
 import { App } from '@capacitor/app';
 import { filter } from "rxjs/operators";

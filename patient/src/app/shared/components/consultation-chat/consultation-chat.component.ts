@@ -22,7 +22,7 @@ import {GlobalVariableService} from "../../../services/global-variable.service";
 import {TranslateService} from "@ngx-translate/core";
 import {ChooseAttachmentComponent} from "../choose-attachment/choose-attachment.component";
 import {first} from "rxjs/operators";
-import {NativeAudio} from "@capacitor-community/native-audio";
+import {NativeAudio} from '../../../native-audio';
 import {DomSanitizer} from "@angular/platform-browser";
 import {LanguageService} from "../../services/language.service";
 import { safeRemoveItem } from "../../../services/safe-storage";

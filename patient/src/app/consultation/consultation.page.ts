@@ -1,4 +1,4 @@
-import {NativeAudio} from "@capacitor-community/native-audio";
+import {NativeAudio} from '../native-audio';
 import {Component, ViewChild, OnInit, NgZone, AfterViewInit, HostListener} from "@angular/core";
 import {AlertController, IonContent, Platform, ToastController} from "@ionic/angular";
 import {ConsultationService} from "../services/consultation.service";

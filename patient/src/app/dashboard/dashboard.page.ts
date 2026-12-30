@@ -5,7 +5,7 @@ import {CloseConsultationComponent} from "../shared/components/close-consultatio
 import {MenuController, ModalController, Platform} from "@ionic/angular";
 import {Subscription} from "rxjs";
 import {SocketEventsService} from "../services/socket-events.service";
-import {NativeAudio} from "@capacitor-community/native-audio";
+import {NativeAudio} from '../native-audio';
 import {TranslateService} from "@ngx-translate/core";
 import {AuthService} from "../auth/auth.service";
 import {NurseService} from "../shared/services/nurse.service";
